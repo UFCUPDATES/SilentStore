@@ -28,13 +28,30 @@ ST_WAIT_NUM = 3   # Waiting for User to send Number
 ST_WAIT_OTP = 4   # Waiting for User to send OTP
 ST_ADMIN_TXT = 5  # Admin typing Creds
 
-# --- DESCRIPTIONS ---
-DESC_JIO = (
+# --- COMMON DESCRIPTIONS (From Video) ---
+DESC_OTP_JIO = (
     "To activate your subscription, you will need to provide:\n\n"
     "- Your mobile number\n"
     "- The OTP (from JioFiber) sent to that number\n\n"
     "We will link your mobile number with JioFiber to activate your subscription.\n\n"
-    "✔️ 100% Secure & Trusted"
+    "✅ This activation process is 100% secure\n"
+    "✅ Trusted by Silent Store customers\n\n"
+    "👇 Select duration and pricing:"
+)
+
+DESC_EMAIL_INVITE = (
+    "You'll receive a Google One/Family Invite directly on your email.\n\n"
+    "⚠️ **Please Note:**\n"
+    "- An email can join or switch Google Families only **twice within a 12-month period**.\n"
+    "- If you've already reached this limit, you won't be able to join the family plan.\n"
+    "- We are not responsible if you're unable to join due to Google's 12-month family restriction policy.\n\n"
+    "👇 Select duration and pricing:"
+)
+
+DESC_ID_PASS = (
+    "We will provide you with an **email and password** for the account.\n\n"
+    "You can use this access for the specified duration of your subscription.\n\n"
+    "👇 Select duration and pricing:"
 )
 
 # --- PRODUCTS DATA ---
@@ -44,7 +61,7 @@ SERVICES = {
     "name": "Spotify Premium",
     "type": "std",
     "currency": "$",
-    "desc": "📱 **Spotify Premium**\n\n🎵 Ad-Free Music • Better Sound • Smooth Experience\n\n⚡️ Stable Access • Instant Setup\n✨ Music without limits. One month at a time.\n\n👇 Select duration and pricing:",
+    "desc": "📱 **Spotify Premium**\n\nTo activate your subscription, please provide the email address on which you want Spotify Premium.\n\nWe will then send an invite to your email. Once you accept and join, your subscription will be activated.\n\n👇 Select duration and pricing:",
     "plans": [
         {"id": "lite", "label": "✔️ Lite Plan", "price": 2.5},
         {"id": "std", "label": "✔️ Standard Plan", "price": 4},
@@ -52,17 +69,17 @@ SERVICES = {
         ]
     },
 
-    # --- OTP / MOBILE BASED SERVICES ---
+    # --- OTP / MOBILE BASED SERVICES (Video Description Applied) ---
     "hotstar_sup": {
         "name": "Hotstar Super",
         "type": "otp",
-        "desc": "🎬 **Hotstar Super Plan**\n\n✔️ Single Device Plan\n✔️ Login via OTP\n✔️ Ad-free streaming\n✔️ Works on Mobile, TV & Laptop\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": f"🎬 **Hotstar Super**\n\n{DESC_OTP_JIO}",
         "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 60}]
     },
     "hotstar_prem": {
         "name": "Hotstar Premium Plan",
         "type": "otp",
-        "desc": "🎬 **Hotstar Premium Plan**\n\n✔️ Single Device Plan\n✔️ Login via OTP\n✔️ Ad-free streaming\n✔️ Supports up to 4K UHD\n✔️ Works on Mobile, TV & Laptop\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": f"🎬 **Hotstar Premium Plan**\n\n{DESC_OTP_JIO}",
         "plans": [
             {"id": "1m", "label": "⏱️ 1 Month", "price": 79},
             {"id": "3m", "label": "⏱️ 3 Months", "price": 199}
@@ -71,19 +88,19 @@ SERVICES = {
     "sonyliv": {
         "name": "SonyLIV (4K Plan)",
         "type": "otp",
-        "desc": "📺 **SonyLIV Premium**\n\n✔️ Single Device Plan\n✔️ Login via OTP\n✔️ Ad-free streaming\n✔️ Works on Mobile, TV & Laptop\n\n👇 Select duration and pricing:",
+        "desc": f"📺 **SonyLIV Premium**\n\n{DESC_OTP_JIO}",
         "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 60}]
     },
     "zee5": {
         "name": "Zee5 Premium (1080p)",
         "type": "otp",
-        "desc": "📺 **Zee5 Premium**\n\n✔️ Single Device Plan\n✔️ Login via OTP\n✔️ Ad-free streaming\n✔️ Works on Mobile, TV & Laptop\n\n👇 Select duration and pricing:",
+        "desc": f"📺 **Zee5 Premium**\n\n{DESC_OTP_JIO}",
         "plans": [{"id": "1y", "label": "⏱️ 1 Year", "price": 199}]
     },
     "hoichoi": {
         "name": "Hoichoi Premium",
         "type": "otp",
-        "desc": "📺 **Hoichoi Premium**\n\n✔️ Single Device Plan\n✔️ Login via OTP\n✔️ Ad-free streaming\n✔️ Works on Mobile, TV & Laptop\n\n👇 Select duration and pricing:",
+        "desc": f"📺 **Hoichoi Premium**\n\n{DESC_OTP_JIO}",
         "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 40}]
     },
 
@@ -91,7 +108,7 @@ SERVICES = {
     "canva": {
         "name": "Canva Premium (EDU)",
         "type": "std",
-        "desc": "🎨 **Canva Premium (EDU)**\n\n✔️ Activated via email invite\n✔️ Personal / Education account\n✔️ Ad-free premium templates\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": "🎨 **Canva Premium (edu)**\n\nTo activate your subscription, please provide the email address on which you want Canva Premium.\n\nWe will then send an invite to your email.\nOnce you accept and join, your subscription will be activated for the specified duration.\n\n👇 Select duration and pricing:",
         "plans": [
             {"id": "1m", "label": "⏱️ 1 Month", "price": 25},
             {"id": "3m", "label": "⏱️ 3 Months", "price": 50},
@@ -102,7 +119,7 @@ SERVICES = {
     "crunchy": {
         "name": "Crunchyroll Mega Fan",
         "type": "std",
-        "desc": "🍿 **Crunchyroll Mega Fan**\n\n✔️ Single Device Access\n✔️ Email & Password Provided\n\n👇 Select duration and pricing:",
+        "desc": f"🍿 **Crunchyroll Mega Fan**\n\n{DESC_ID_PASS}",
         "plans": [
             {"id": "1m", "label": "⏱️ 1 Month", "price": 49},
             {"id": "3m", "label": "⏱️ 3 Months", "price": 99},
@@ -113,7 +130,7 @@ SERVICES = {
     "gemini": {
         "name": "Gemini AI",
         "type": "std",
-        "desc": "🤖 **Gemini AI**\n\n✔️ Email-based activation\n✔️ Multi-device use\n✔️ Family / 2TB options available\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": f"🤖 **Gemini Premium + 2TB**\n\n{DESC_EMAIL_INVITE}",
         "plans": [
             {"id": "2tb_1m", "label": "☁️ 2TB + AI (1 Month)", "price": 35},
             {"id": "2tb_1y", "label": "☁️ 2TB + AI (1 Year)", "price": 150},
@@ -123,39 +140,39 @@ SERVICES = {
     "coursera": {
         "name": "Coursera Premium",
         "type": "std",
-        "desc": "🎓 **Coursera Premium Subscription**\n\n✔️ 1 Year Access to all courses\n✔️ Activated on your email\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": f"🎓 **Coursera Premium Subscription**\n\nWe will activate the subscription on your email for the specified duration.\n\nRequirements: Email address to send invite.\n\n👇 Select duration and pricing:",
         "plans": [{"id": "1y", "label": "⏱️ 1 Year", "price": 1299}]
     },
     "applemusic": {
         "name": "Apple Music",
         "type": "std",
-        "desc": "🎵 **Apple Music Subscription**\n\n✔️ Ad-free streaming\n✔️ Multi-device use\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": f"🎵 **Apple Music Subscription**\n\n{DESC_ID_PASS}",
         "plans": [{"id": "6m", "label": "⏱️ 6 Months", "price": 399}]
     },
     "linkedin": {
         "name": "LinkedIn Career",
         "type": "std",
-        "desc": "💼 **LinkedIn Premium Career**\n\n✔️ Boost professional profile\n✔️ Access Premium job features\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": "💼 **LinkedIn Premium Career**\n\nWe will activate the subscription on your LinkedIn account via a redeem link or login.\n\n👇 Select duration and pricing:",
         "plans": [{"id": "3m", "label": "⏱️ 3 Months", "price": 299}]
     },
     "capcut": {
         "name": "CapCut Pro",
         "type": "std",
-        "desc": "🎬 **CapCut Pro Subscription**\n\n✔️ Unlock all premium video editing features\n✔️ Ad-free editing experience\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": f"🎬 **CapCut Pro Subscription**\n\n{DESC_ID_PASS}",
         "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 299}]
     },
     "proton": {
         "name": "Proton VPN",
         "type": "std",
-        "desc": "🔒 **Proton VPN Subscription**\n\n✔️ Secure & private browsing\n✔️ Activated on your email\n✔️ Multi-device support\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": f"🔒 **Proton VPN Subscription**\n\n{DESC_ID_PASS}",
         "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 299}]
     },
 
-    # --- SHARED / FAMILY ACCOUNT SERVICES ---
+    # --- SHARED / FAMILY ACCOUNT SERVICES (Exact Video Text) ---
     "prime": {
         "name": "Prime Video",
         "type": "std",
-        "desc": "🎬 **Prime Video**\n\n• 1 Month: Shared (5 users, one-time login)\n• 6 Months: Personal on your email\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": "🎬 **Prime Video Offer Details**\n\n- **1 Month Prime Video is shared.** (5 people will use the same account, one time login only)\n- **6 Months Prime Video is personal** and will be activated on your own email. (You can use it on up to 5 devices)\n\n📌 **Important:** Make sure to follow all rules and instructions that will be sent to you after payment.\n\n👇 Select duration and pricing:",
         "plans": [
             {"id": "1m", "label": "⏱️ 1 Month (Shared)", "price": 49},
             {"id": "6m", "label": "⏱️ 6 Months (Personal)", "price": 99}
@@ -164,7 +181,7 @@ SERVICES = {
     "yt_prem": {
         "name": "YouTube Premium",
         "type": "std",
-        "desc": "📺 **YouTube Premium – Family / Account**\n\n✔️ Family Invite or Full Account\n✔️ 1 Month usage\n⚠️ 12-month family switch restriction applies\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": f"📺 **YouTube Premium**\n\n{DESC_EMAIL_INVITE}",
         "plans": [
             {"id": "inv", "label": "📩 Family Invite 1 Month", "price": 29},
             {"id": "fam", "label": "👨‍👩‍👧 Full Family Account 1 Month", "price": 59},
@@ -176,19 +193,19 @@ SERVICES = {
     "quicktv": {
         "name": "Quick TV",
         "type": "std",
-        "desc": "🎬 **Short Drama Premium Access**\n\n✔️ Unlimited premium short drama episodes\n✔️ HD Streaming & Ad-free\n✔️ Access via account / email login\n\n👇 Select duration and pricing:",
+        "desc": f"🎬 **Quick TV Premium**\n\n{DESC_ID_PASS}",
         "plans": [{"id": "sub", "label": "Premium Subscription", "price": 29}]
     },
     "kukutv": {
         "name": "Kuku TV",
         "type": "std",
-        "desc": "🎬 **Short Drama Premium Access**\n\n✔️ Unlimited premium short drama episodes\n✔️ HD Streaming & Ad-free\n✔️ Access via account / email login\n\n👇 Select duration and pricing:",
+        "desc": f"🎬 **Kuku TV Premium**\n\n{DESC_ID_PASS}",
         "plans": [{"id": "sub", "label": "Premium Subscription", "price": 29}]
     },
     "dash": {
         "name": "Dash Reels",
         "type": "std",
-        "desc": "🎬 **Short Drama Premium Access**\n\n✔️ Unlimited premium short drama episodes\n✔️ HD Streaming & Ad-free\n✔️ Access via account / email login\n\n👇 Select duration and pricing:",
+        "desc": f"🎬 **Dash Reels Premium**\n\n{DESC_ID_PASS}",
         "plans": [{"id": "sub", "label": "Premium Subscription", "price": 29}]
     },
 
@@ -196,19 +213,19 @@ SERVICES = {
     "adobe_cc": {
         "name": "Adobe Creative Cloud",
         "type": "std",
-        "desc": "🎨 **Adobe Creative Cloud**\n\n✔️ Full access to Adobe apps for 4 months\n✔️ Email-based activation\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": "🎨 **Adobe Creative Cloud**\n\nWe will activate the subscription on your email for the specified duration.\n\n**Requirements:** Email and Password of your Adobe account.\n\n👇 Select duration and pricing:",
         "plans": [{"id": "4m", "label": "⏱️ 4 Months", "price": 499}]
     },
     "ms365": {
         "name": "Microsoft 365",
         "type": "std",
-        "desc": "📱 **Microsoft 365**\n\n✔️ Lifetime Access\n✔️ Email-based activation\n✔️ Multi-device support\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": f"📱 **Microsoft 365**\n\n{DESC_ID_PASS}",
         "plans": [{"id": "lifetime", "label": "Lifetime Access", "price": 499}]
     },
     "gemini_pro": {
         "name": "Gemini Pro — Full Account",
         "type": "std",
-        "desc": "🤖 **Gemini Pro**\n\n✔️ Full account access\n✔️ Email-based activation\n✔️ Multi-device use\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": f"🤖 **Gemini Pro Full Account**\n\n{DESC_ID_PASS}",
         "plans": [
             {"id": "1m", "label": "⏱️ 1 Month", "price": 99},
             {"id": "12m", "label": "⏱️ 12 Months", "price": 499}
@@ -217,7 +234,7 @@ SERVICES = {
     "google_one": {
         "name": "Google One (Family Invite)",
         "type": "std",
-        "desc": "☁️ **Google One Family Invite**\n\n✔️ Activated via email\n✔️ Family account access\n⚠️ Note: Email can join/switch families only twice in 12 months\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": f"☁️ **Google One Storage**\n\n{DESC_EMAIL_INVITE}",
         "plans": [
             {"id": "1m", "label": "⏱️ 1 Month", "price": 49},
             {"id": "12m", "label": "⏱️ 12 Months", "price": 499}
@@ -226,25 +243,25 @@ SERVICES = {
     "times_prime": {
         "name": "Times Prime Code",
         "type": "std",
-        "desc": "🎁 **Times Prime Code**\n\n✔️ 12 Months Subscription\n✔️ Activated on your email\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": "🎁 **Times Prime Code**\n\nWe will send a unique 12-Month activation code to your email/chat.\n\n👇 Select duration and pricing:",
         "plans": [{"id": "12m", "label": "⏱️ 12 Months", "price": 199}]
     },
     "loveable_mail": {
         "name": "Loveable On Mail",
         "type": "std",
-        "desc": "💌 **Loveable On Mail**\n\n✔️ 2 Months access\n✔️ Email-based activation\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": f"💌 **Loveable On Mail**\n\nWe will activate the subscription on your email for the specified duration.\n\n👇 Select duration and pricing:",
         "plans": [{"id": "2m", "label": "⏱️ 2 Months", "price": 599}]
     },
     "surfshark": {
         "name": "Surfshark VPN",
         "type": "std",
-        "desc": "🌍 **Surfshark VPN**\n\n✔️ 1 Month subscription\n✔️ Email-based activation\n✔️ Secure & private browsing\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": f"🌍 **Surfshark VPN**\n\n{DESC_ID_PASS}",
         "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 69}]
     },
     "octohide": {
         "name": "Octohide VPN (On Mail)",
         "type": "std",
-        "desc": "🛡 **Octohide VPN**\n\n✔️ 3 Months subscription\n✔️ Email-based activation\n✔️ Secure & private browsing\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "desc": "🛡 **Octohide VPN**\n\nWe will activate the subscription on your email for the specified duration.\n\n**Requirements:** Email and Password of your Octohide account.\n\n👇 Select duration and pricing:",
         "plans": [{"id": "3m", "label": "⏱️ 3 Months", "price": 99}]
     }
 }
@@ -335,7 +352,7 @@ async def callbacks(client, callback: CallbackQuery):
         # Check currency type
         is_usd = service.get("currency") == "$"
         
-        text = f"**{service['name']}**\n\n{service['desc']}\n\nSelect duration:"
+        text = f"**{service['name']}**\n\n{service['desc']}"
         btns = []
         for plan in service["plans"]:
             price_tag = f"${plan['price']}" if is_usd else f"₹{plan['price']}"
