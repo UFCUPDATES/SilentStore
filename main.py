@@ -43,11 +43,11 @@ SERVICES = {
     "spotify": {
         "name": "Spotify Premium",
         "type": "std",
-        "desc": "📱 **Spotify Premium**\n\n🎵 Ad-Free Music • Better Sound • Smooth Experience\n\n⚡️ Stable Access • Instant Setup\n📩 **Order Now:** @SellerSilent_Official\n\n✨ Music without limits. One month at a time.\n\n👇 Select duration and pricing:",
+        "desc": "📱 **Spotify Premium**\n\n🎵 Ad-Free Music • Better Sound • Smooth Experience\n\n⚡️ Stable Access • Instant Setup\n✨ Music without limits. One month at a time.\n\n👇 Select duration and pricing:",
         "plans": [
-            {"id": "lite", "label": "✔️ Lite Plan", "price": 2.5},
-            {"id": "std", "label": "✔️ Standard Plan", "price": 4},
-            {"id": "plat", "label": "✔️ Platinum Plan", "price": 6}
+            {"id": "lite", "label": "✔️ Lite Plan", "price": 2.5$},
+            {"id": "std", "label": "✔️ Standard Plan", "price": 4$},
+            {"id": "plat", "label": "✔️ Platinum Plan", "price": 6$}
         ]
     },
 
