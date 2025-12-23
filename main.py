@@ -13,7 +13,7 @@ UPI_ID = "the.luckyxrajakumar@fam"     # Your UPI ID
 QR_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg" 
 
 # 🔥 WELCOME IMAGE LINK 🔥
-START_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg" 
+START_IMAGE_URL = "https://files.catbox.moe/8ietvv.jpg" 
 
 # 💲 USDT WALLET 💲
 USDT_ADDRESS = "TXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 
