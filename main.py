@@ -1,16 +1,15 @@
 from pyrogram import Client, filters
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
 
-# --- CONFIGURATION (Apni Details Yahan Bharein) ---
-API_ID = 25609334           # my.telegram.org se lein
+# --- CONFIGURATION (Enter Your Details Here) ---
+API_ID = 25609334           
 API_HASH = "ad0ff353206ea1ebce1ab8bfca9f3f7b"
 BOT_TOKEN = "8038919105:AAHvf-boHewHQlS9JJDNpztvWNSmkW2qRCk"
 
-ADMIN_ID = 8217013403        # Apna Telegram ID (Jisko payment proof aayega)
-UPI_ID = "the.luckyxrajakumar@fam"     # Apna UPI ID (Paytm/PhonePe/Gpay)
+ADMIN_ID = 8217013403        # Your Telegram ID (Who will receive payment proof)
+UPI_ID = "the.luckyxrajakumar@fam"     # Your UPI ID
 
-# 🔥 YAHAN APNE QR CODE IMAGE KA LINK DAALEIN 🔥
-# (Telegram par photo bhej kar uska link copy karein ya Imgur link daalein)
+# 🔥 PASTE YOUR QR CODE IMAGE LINK HERE 🔥
 QR_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg" 
 
 app = Client("ShopBot", api_id=API_ID, api_hash=API_HASH, bot_token=BOT_TOKEN)
@@ -109,7 +108,7 @@ async def handle_cb(client, callback: CallbackQuery):
         _, key, item_id = data.split("|")
         item = next((i for i in SHOP_DATA[key]["items"] if i["id"] == item_id), None)
         
-        # Caption mein UPI ID aur details
+        # Caption with UPI ID and details
         text = (
             f"💳 **Payment Request**\n"
             f"━━━━━━━━━━━━━━\n"
@@ -126,7 +125,7 @@ async def handle_cb(client, callback: CallbackQuery):
             [InlineKeyboardButton("❌ Cancel", callback_data="main_menu")]
         ])
         
-        # Yahan Hum Aapka QR Bhejein
+        # We delete previous message here because we are sending a Photo
         await callback.message.delete()
         await callback.message.reply_photo(photo=QR_IMAGE_URL, caption=text, reply_markup=btns)
 
@@ -135,7 +134,10 @@ async def handle_cb(client, callback: CallbackQuery):
         _, key, item_id = data.split("|")
         USER_STATE[uid] = {"step": "photo", "cat": key, "id": item_id}
         await callback.message.delete()
-        await callback.message.reply_text("📸 **Upload Screenshot**\n\nPayment ka screenshot bhejein.", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Cancel", callback_data="cancel")]]))
+        await callback.message.reply_text(
+            "📸 **Upload Screenshot**\n\nPlease upload the payment screenshot.", 
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Cancel", callback_data="cancel")]])
+        )
 
     # 4. Admin Approves
     elif data.startswith("appr|"):
@@ -144,8 +146,8 @@ async def handle_cb(client, callback: CallbackQuery):
         
         await callback.message.edit_caption(
             "✍️ **Approved! Now Send Product**\n\n"
-            "Niche message type karein (ID:Pass ya Link).\n"
-            "Bot ye message seedha User ko forward kar dega."
+            "Type the product details (ID:Pass or Link) below.\n"
+            "The bot will forward this directly to the user."
         )
 
     # 5. Admin Rejects
@@ -155,11 +157,23 @@ async def handle_cb(client, callback: CallbackQuery):
         try: await client.send_message(target_user, "❌ **Payment Rejected.**\nCheck details and try again.")
         except: pass
 
-    # 6. Back/Cancel
+    # 6. Back/Cancel (FIXED: Smooth Edit)
     elif data == "main_menu" or data == "cancel":
         if uid in USER_STATE: del USER_STATE[uid]
-        await callback.message.delete()
-        await start(client, callback.message)
+        
+        text = "**👋 Welcome to Premium Store!**\n\n👇 **Select Category:**"
+        buttons = InlineKeyboardMarkup([
+            [InlineKeyboardButton("🎬 OTT & Movies", callback_data="cat_ott"), InlineKeyboardButton("▶️ YouTube & Anime", callback_data="cat_yt_anime")],
+            [InlineKeyboardButton("🎨 Tools & Work", callback_data="cat_tools"), InlineKeyboardButton("🛡 VPN & Others", callback_data="cat_vpn_other")],
+            [InlineKeyboardButton("🆘 Support", url="https://t.me/YourUserHandle")]
+        ])
+        
+        # Try to edit the message (Smooth). If it fails (e.g. previous was a Photo), delete and send.
+        try:
+            await callback.message.edit_text(text, reply_markup=buttons)
+        except:
+            await callback.message.delete()
+            await callback.message.reply_text(text, reply_markup=buttons)
 
 # --- MESSAGE HANDLER ---
 @app.on_message(filters.photo | filters.text)
@@ -189,13 +203,13 @@ async def handle_inputs(client, message):
     state = USER_STATE[uid]
 
     if state["step"] == "photo":
-        if not message.photo: return await message.reply("⚠️ Sirf Photo bhejein.")
+        if not message.photo: return await message.reply("⚠️ Please send a Photo only.")
         state["pid"] = message.photo.file_id
         state["step"] = "utr"
         await message.reply("🔢 **Enter UTR / Transaction ID (Text):**")
     
     elif state["step"] == "utr":
-        if not message.text: return await message.reply("⚠️ Text mein UTR likhein.")
+        if not message.text: return await message.reply("⚠️ Please send the UTR as text.")
         
         item = next((i for i in SHOP_DATA[state["cat"]]["items"] if i["id"] == state["id"]), None)
         
@@ -204,7 +218,7 @@ async def handle_inputs(client, message):
             f"👤 User: {message.from_user.first_name} (`{uid}`)\n"
             f"🛒 Item: {item['name']} (₹{item['price']})\n"
             f"🔢 UTR: `{message.text}`\n\n"
-            f"👇 **Agar payment aa gayi hai, to 'Approve' dabayein.**"
+            f"👇 **If payment received, click 'Approve'.**"
         )
         
         btns = InlineKeyboardMarkup([
@@ -213,7 +227,7 @@ async def handle_inputs(client, message):
         ])
         
         await client.send_photo(ADMIN_ID, state["pid"], caption=caption, reply_markup=btns)
-        await message.reply("✅ **Sent to Admin!**\nVerification ke baad account yahi mil jayega.")
+        await message.reply("✅ **Sent to Admin!**\nYou will receive the account here after verification.")
         del USER_STATE[uid]
 
 print("Bot deployed...")
