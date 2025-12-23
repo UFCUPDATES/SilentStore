@@ -9,7 +9,7 @@ BOT_TOKEN = "8038919105:AAHvf-boHewHQlS9JJDNpztvWNSmkW2qRCk"
 ADMIN_ID = 8217013403        # Your Telegram ID
 UPI_ID = "the.luckyxrajakumar@fam"     # Your UPI ID
 
-# 🔥 QR CODE IMAGE LINK (For UPI) 🔥
+# 🔥 QR CODE IMAGE LINK 🔥
 QR_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg" 
 
 # 💲 USDT (TRC20) WALLET ADDRESS 💲
@@ -24,57 +24,57 @@ app = Client("ShopBot", api_id=API_ID, api_hash=API_HASH, bot_token=BOT_TOKEN)
 USER_STATE = {}   
 ADMIN_STATE = {}  
 
-# --- PRODUCTS DATA ---
+# --- PRODUCTS DATA (WITH EMOJIS) ---
 SHOP_DATA = {
     "ott": {
         "title": "🎬 OTT & Entertainment",
         "items": [
-            {"id": "nf_1m", "name": "Netflix (Shared) - 1 Month", "price": 99},
-            {"id": "amz_1m", "name": "Amazon Prime - 1 Month", "price": 49},
-            {"id": "amz_6m", "name": "Amazon Prime - 6 Months", "price": 99},
-            {"id": "hot_prem_1m", "name": "Hotstar Prem (4K) - 1 Month", "price": 79},
-            {"id": "hot_prem_3m", "name": "Hotstar Prem (4K) - 3 Months", "price": 199},
-            {"id": "hot_sup_1m", "name": "Hotstar Super - 1 Month", "price": 60},
-            {"id": "sony_1m", "name": "SonyLIV (4K) - 1 Month", "price": 60},
-            {"id": "zee_1y", "name": "Zee5 Premium - 1 Year", "price": 199},
-            {"id": "apple_6m", "name": "Apple TV+ - 6 Months", "price": 399},
-            {"id": "kuku_1m", "name": "Kuku/QuickTV - 1 Month", "price": 139},
+            {"id": "nf_1m", "name": "🔴 Netflix (Shared) - 1 Month", "price": 99},
+            {"id": "amz_1m", "name": "📦 Amazon Prime - 1 Month", "price": 49},
+            {"id": "amz_6m", "name": "📦 Amazon Prime - 6 Months", "price": 99},
+            {"id": "hot_prem_1m", "name": "🏏 Hotstar Prem (4K) - 1 Month", "price": 79},
+            {"id": "hot_prem_3m", "name": "🏏 Hotstar Prem (4K) - 3 Months", "price": 199},
+            {"id": "hot_sup_1m", "name": "⭐ Hotstar Super - 1 Month", "price": 60},
+            {"id": "sony_1m", "name": "🧡 SonyLIV (4K) - 1 Month", "price": 60},
+            {"id": "zee_1y", "name": "🟣 Zee5 Premium - 1 Year", "price": 199},
+            {"id": "apple_6m", "name": "🍎 Apple TV+ - 6 Months", "price": 399},
+            {"id": "kuku_1m", "name": "🎧 Kuku/QuickTV - 1 Month", "price": 139},
         ]
     },
     "yt_anime": {
         "title": "▶️ YouTube & Anime",
         "items": [
-            {"id": "yt_inv_1m", "name": "YT Invite - 1 Month", "price": 29},
-            {"id": "yt_fam_1m", "name": "YT Family - 1 Month", "price": 59},
-            {"id": "yt_ind_1m", "name": "YT Individual - 1 Month", "price": 79},
-            {"id": "crun_1m", "name": "Crunchyroll - 1 Month", "price": 49},
-            {"id": "crun_3m", "name": "Crunchyroll - 3 Months", "price": 119},
-            {"id": "crun_6m", "name": "Crunchyroll - 6 Months", "price": 179},
-            {"id": "crun_12m", "name": "Crunchyroll - 12 Months", "price": 259},
+            {"id": "yt_inv_1m", "name": "📧 YT Invite - 1 Month", "price": 29},
+            {"id": "yt_fam_1m", "name": "👨‍👩‍👧‍👦 YT Family - 1 Month", "price": 59},
+            {"id": "yt_ind_1m", "name": "👤 YT Individual - 1 Month", "price": 79},
+            {"id": "crun_1m", "name": "🟠 Crunchyroll - 1 Month", "price": 49},
+            {"id": "crun_3m", "name": "🟠 Crunchyroll - 3 Months", "price": 119},
+            {"id": "crun_6m", "name": "🟠 Crunchyroll - 6 Months", "price": 179},
+            {"id": "crun_12m", "name": "🟠 Crunchyroll - 12 Months", "price": 259},
         ]
     },
     "tools": {
-        "title": "🎨 Tools & Work",
+        "title": "🎨 Tools Ai & Work",
         "items": [
-            {"id": "canva_1m", "name": "Canva Pro - 1 Month", "price": 25},
-            {"id": "canva_3m", "name": "Canva Pro - 3 Months", "price": 50},
-            {"id": "canva_6m", "name": "Canva Pro - 6 Months", "price": 75},
-            {"id": "canva_12m", "name": "Canva Pro - 1 Year", "price": 100},
-            {"id": "adobe_4m", "name": "Adobe CC - 4 Months", "price": 499},
-            {"id": "ms365", "name": "MS 365 - Lifetime", "price": 499},
-            {"id": "gemini_1m", "name": "Gemini Pro - 1 Month", "price": 99},
-            {"id": "gemini_12m", "name": "Gemini Pro - 1 Year", "price": 499},
-            {"id": "gone_1m", "name": "Google One - 1 Month", "price": 49},
-            {"id": "gone_12m", "name": "Google One - 1 Year", "price": 499},
+            {"id": "canva_1m", "name": "🎨 Canva Pro - 1 Month", "price": 25},
+            {"id": "canva_3m", "name": "🎨 Canva Pro - 3 Months", "price": 50},
+            {"id": "canva_6m", "name": "🎨 Canva Pro - 6 Months", "price": 75},
+            {"id": "canva_12m", "name": "🎨 Canva Pro - 1 Year", "price": 100},
+            {"id": "adobe_4m", "name": "🖌️ Adobe CC - 4 Months", "price": 499},
+            {"id": "ms365", "name": "🪟 MS 365 - Lifetime", "price": 499},
+            {"id": "gemini_1m", "name": "✨ Gemini Pro - 1 Month", "price": 99},
+            {"id": "gemini_12m", "name": "✨ Gemini Pro - 1 Year", "price": 499},
+            {"id": "gone_1m", "name": "☁️ Google One - 1 Month", "price": 49},
+            {"id": "gone_12m", "name": "☁️ Google One - 1 Year", "price": 499},
         ]
     },
     "vpn_other": {
         "title": "🛡 VPN & Others",
         "items": [
-            {"id": "surf_1m", "name": "Surfshark - 1 Month", "price": 69},
-            {"id": "octo_3m", "name": "Octohide - 3 Months", "price": 99},
-            {"id": "times_1y", "name": "Times Prime - 1 Year", "price": 199},
-            {"id": "love_2m", "name": "Loveable - 2 Months", "price": 599},
+            {"id": "surf_1m", "name": "🦈 Surfshark - 1 Month", "price": 69},
+            {"id": "octo_3m", "name": "🐙 Octohide - 3 Months", "price": 99},
+            {"id": "times_1y", "name": "📰 Times Prime - 1 Year", "price": 199},
+            {"id": "love_2m", "name": "💖 Loveable - 2 Months", "price": 599},
         ]
     }
 }
@@ -95,7 +95,7 @@ async def start(_, message):
     buttons = InlineKeyboardMarkup([
         [InlineKeyboardButton("🎬 OTT & Movies", callback_data="cat_ott"), InlineKeyboardButton("▶️ YouTube & Anime", callback_data="cat_yt_anime")],
         [InlineKeyboardButton("🎨 Tools & Work", callback_data="cat_tools"), InlineKeyboardButton("🛡 VPN & Others", callback_data="cat_vpn_other")],
-        [InlineKeyboardButton("🆘 Support", url="https://t.me/YourUserHandle")]
+        [InlineKeyboardButton("⚠️ Report Issue", callback_data="report_issue")]
     ])
     await message.reply_text(text, reply_markup=buttons)
 
@@ -105,23 +105,20 @@ async def handle_cb(client, callback: CallbackQuery):
     data = callback.data
     uid = callback.from_user.id
 
-    # 1. Show Products (with Dollar Conversion)
+    # 1. Show Products
     if data.startswith("cat_"):
         key = data.replace("cat_", "")
         cat = SHOP_DATA.get(key)
         btns = []
         for item in cat["items"]:
-            # Price Convert Logic
             usd_price = round(item['price'] / USD_RATE, 2)
-            
-            # This triggers the "Choose Payment Method" menu
             cb_data = f"pay_select|{key}|{item['id']}"
             btns.append([InlineKeyboardButton(f"{item['name']} - ₹{item['price']} (${usd_price})", callback_data=cb_data)])
             
         btns.append([InlineKeyboardButton("🔙 Back", callback_data="main_menu")])
         await callback.message.edit_text(f"📂 **{cat['title']}**", reply_markup=InlineKeyboardMarkup(btns))
 
-    # 2. SELECT PAYMENT METHOD (New Step)
+    # 2. SELECT PAYMENT METHOD
     elif data.startswith("pay_select|"):
         _, key, item_id = data.split("|")
         item = next((i for i in SHOP_DATA[key]["items"] if i["id"] == item_id), None)
@@ -139,7 +136,6 @@ async def handle_cb(client, callback: CallbackQuery):
             [InlineKeyboardButton("🔙 Back", callback_data=f"cat_{key}")]
         ])
         
-        # If switching from Photo (in case of back), delete and send new
         try:
             await callback.message.edit_text(text, reply_markup=btns)
         except:
@@ -193,30 +189,42 @@ async def handle_cb(client, callback: CallbackQuery):
             [InlineKeyboardButton("🔙 Back", callback_data=f"pay_select|{key}|{item_id}")]
         ])
         
-        # Edit text works here because previous menu was Text
         try:
             await callback.message.edit_text(text, reply_markup=btns)
         except:
             await callback.message.delete()
             await callback.message.reply_text(text, reply_markup=btns)
 
-    # 4. ASK FOR PROOF (Works for both UPI & USDT)
+    # 4. ASK FOR PROOF (SMART LOGIC HERE)
     elif data.startswith("ask|"):
         parts = data.split("|")
         key = parts[1]
         item_id = parts[2]
-        method = parts[3] # UPI or USDT
+        method = parts[3] 
         
         USER_STATE[uid] = {"step": "photo", "cat": key, "id": item_id, "method": method}
         
+        msg_text = "Transaction Hash (TxID)" if method == "USDT" else "UTR Number"
+
         await callback.message.delete()
         await callback.message.reply_text(
             f"📸 **Upload Proof ({method})**\n\n"
-            f"Please upload the payment screenshot or Transaction Hash.", 
+            f"Please upload the payment screenshot containing the **{msg_text}**.", 
             reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Cancel", callback_data="cancel")]])
         )
 
-    # 5. ADMIN APPROVES
+    # 5. REPORT ISSUE (UPDATED)
+    elif data == "report_issue":
+        USER_STATE[uid] = {"step": "waiting_report"}
+        await callback.message.delete()
+        await callback.message.reply_text(
+            "📝 **Report an Issue**\n\n"
+            "Please send a **Message** or a **Screenshot** describing your problem.\n"
+            "The Admin will be notified immediately.",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="main_menu")]])
+        )
+
+    # 6. ADMIN APPROVES
     elif data.startswith("appr|"):
         target_user = int(data.split("|")[1])
         ADMIN_STATE[uid] = {"step": "deliver", "target": target_user}
@@ -227,14 +235,14 @@ async def handle_cb(client, callback: CallbackQuery):
             "The bot will forward this directly to the user."
         )
 
-    # 6. ADMIN REJECTS
+    # 7. ADMIN REJECTS
     elif data.startswith("rej|"):
         target_user = int(data.split("|")[1])
         await callback.message.edit_caption("❌ **Order Rejected.**")
         try: await client.send_message(target_user, "❌ **Payment Rejected.**\nCheck details and try again.")
         except: pass
 
-    # 7. BACK / CANCEL
+    # 8. BACK / CANCEL
     elif data == "main_menu" or data == "cancel":
         if uid in USER_STATE: del USER_STATE[uid]
         
@@ -248,7 +256,7 @@ async def handle_cb(client, callback: CallbackQuery):
         buttons = InlineKeyboardMarkup([
             [InlineKeyboardButton("🎬 OTT & Movies", callback_data="cat_ott"), InlineKeyboardButton("▶️ YouTube & Anime", callback_data="cat_yt_anime")],
             [InlineKeyboardButton("🎨 Tools & Work", callback_data="cat_tools"), InlineKeyboardButton("🛡 VPN & Others", callback_data="cat_vpn_other")],
-            [InlineKeyboardButton("🆘 Support", url="https://t.me/YourUserHandle")]
+            [InlineKeyboardButton("⚠️ Report Issue", callback_data="report_issue")]
         ])
         
         try:
@@ -280,24 +288,65 @@ async def handle_inputs(client, message):
             del ADMIN_STATE[uid]
             return
 
-    # B. USER PAYMENT PROOF
+    # B. USER REPORT & PAYMENT
     if uid not in USER_STATE: return
     state = USER_STATE[uid]
 
+    # --- 1. HANDLING REPORT (TEXT & PHOTO) ---
+    if state["step"] == "waiting_report":
+        
+        # Case 1: Text Report
+        if message.text:
+            admin_text = (
+                f"⚠️ **NEW ISSUE REPORTED**\n"
+                f"━━━━━━━━━━━━━━\n"
+                f"👤 **User:** {message.from_user.mention} (ID: `{uid}`)\n"
+                f"📝 **Issue:** {message.text}\n"
+                f"━━━━━━━━━━━━━━\n"
+                f"👉 *You can reply to this user directly via DM.*"
+            )
+            await client.send_message(ADMIN_ID, admin_text)
+            await message.reply("✅ **Report Sent!**\nAdmin has received your message.")
+            del USER_STATE[uid]
+            return
+
+        # Case 2: Photo Report (Screenshot)
+        elif message.photo:
+            caption_text = message.caption if message.caption else "No description provided."
+            admin_caption = (
+                f"⚠️ **NEW ISSUE REPORTED (SCREENSHOT)**\n"
+                f"━━━━━━━━━━━━━━\n"
+                f"👤 **User:** {message.from_user.mention} (ID: `{uid}`)\n"
+                f"📝 **Note:** {caption_text}\n"
+                f"━━━━━━━━━━━━━━"
+            )
+            await client.send_photo(ADMIN_ID, photo=message.photo.file_id, caption=admin_caption)
+            await message.reply("✅ **Screenshot Sent!**\nAdmin has received your report.")
+            del USER_STATE[uid]
+            return
+        
+        else:
+            await message.reply("⚠️ Please send text or a photo only.")
+            return
+
+    # --- 2. HANDLING PAYMENT PROOF (SMART LOGIC) ---
     if state["step"] == "photo":
         if not message.photo: return await message.reply("⚠️ Please send a Photo only.")
         state["pid"] = message.photo.file_id
         state["step"] = "utr"
-        await message.reply("🔢 **Enter UTR / Transaction Hash (Text):**")
+        
+        if state.get("method") == "USDT":
+            await message.reply("🔢 **Enter Transaction Hash / TxID (Text):**")
+        else:
+            await message.reply("🔢 **Enter UTR Number (Text):**")
     
     elif state["step"] == "utr":
-        if not message.text: return await message.reply("⚠️ Please send the UTR as text.")
+        if not message.text: return await message.reply("⚠️ Please send the UTR/Hash as text.")
         
         item = next((i for i in SHOP_DATA[state["cat"]]["items"] if i["id"] == state["id"]), None)
-        method_used = state.get("method", "Unknown") # UPI or USDT
+        method_used = state.get("method", "Unknown")
         usd_price = round(item['price'] / USD_RATE, 2)
         
-        # Admin Notification with Method info
         caption = (
             f"🔔 **NEW ORDER ({method_used})**\n"
             f"━━━━━━━━━━━━━━\n"
@@ -305,7 +354,7 @@ async def handle_inputs(client, message):
             f"🛒 **Item:** {item['name']}\n"
             f"💰 **Amt:** ₹{item['price']} / ${usd_price}\n"
             f"💳 **Via:** {method_used}\n"
-            f"🔢 **Ref:** `{message.text}`\n"
+            f"🔢 **Ref/Hash:** `{message.text}`\n"
             f"━━━━━━━━━━━━━━\n"
             f"👇 **Click 'Approve' to send product.**"
         )
