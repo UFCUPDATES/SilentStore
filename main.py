@@ -13,7 +13,7 @@ UPI_ID = "the.luckyxrajakumar@fam"     # Your UPI ID
 QR_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg" 
 
 # 🔥 WELCOME IMAGE LINK (Banner) 🔥
-START_IMAGE_URL = "https://files.catbox.moe/8ietvv.jpg" 
+START_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg" 
 
 # 💲 USDT WALLET 💲
 USDT_ADDRESS = "TXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 
@@ -28,7 +28,7 @@ ADMIN_STATE = {}
 # --- PRODUCTS DATA ---
 SHOP_DATA = {
     "ott": {
-        "title": "🎬 OTT & Entertainment",
+        [span_0](start_span)"title": "🎬 OTT & Entertainment[span_0](end_span)",
         "items": [
             {"id": "nf_1m", "name": "🔴 Netflix (Shared) - 1 Month", "price": 99},
             {"id": "amz_1m", "name": "📦 Amazon Prime - 1 Month", "price": 49},
@@ -118,19 +118,16 @@ async def handle_cb(client, callback: CallbackQuery):
         
         btns.append([InlineKeyboardButton("🔙 Back", callback_data="main_menu")])
         
-        # Agar current message Photo hai toh Caption edit karo (Smooth)
-        # Agar Text hai toh Delete karke Photo bhejo
         try:
             await callback.message.edit_caption(f"📂 **{cat['title']}**", reply_markup=InlineKeyboardMarkup(btns))
         except:
-            # Agar purana message Banner nahi tha (e.g. QR code), toh wapis Banner lagao
             try:
                 await callback.message.edit_media(InputMediaPhoto(START_IMAGE_URL, caption=f"📂 **{cat['title']}**"), reply_markup=InlineKeyboardMarkup(btns))
             except:
                 await callback.message.delete()
                 await client.send_photo(uid, START_IMAGE_URL, caption=f"📂 **{cat['title']}**", reply_markup=InlineKeyboardMarkup(btns))
 
-    # 2. SELECT PAYMENT METHOD (EDIT CAPTION - NO DELETE)
+    # 2. SELECT PAYMENT METHOD (FIXED DOUBLE WRAPPING ERROR)
     elif data.startswith("pay_select|"):
         _, key, item_id = data.split("|")
         item = next((i for i in SHOP_DATA[key]["items"] if i["id"] == item_id), None)
@@ -142,11 +139,12 @@ async def handle_cb(client, callback: CallbackQuery):
             f"👇 **Select Payment Method:**"
         )
         
-        btns = InlineKeyboardMarkup([
+        # FIX: Define btns as a List, not InlineKeyboardMarkup object
+        btns = [
             [InlineKeyboardButton("🇮🇳 UPI (INR)", callback_data=f"method_upi|{key}|{item_id}")],
             [InlineKeyboardButton("💲 USDT (Crypto)", callback_data=f"method_usdt|{key}|{item_id}")],
             [InlineKeyboardButton("🔙 Back", callback_data=f"cat_{key}")]
-        ])
+        ]
         
         try:
             # Wapis Banner lagane ki koshish (agar QR code tha)
