@@ -1,0 +1,19 @@
+{
+  "name": "Shop Bot",
+  "description": "Telegram Shop Bot with UPI QR Payment",
+  "logo": "https://telegram.org/img/t_logo.png",
+  "keywords": [
+    "telegram",
+    "bot",
+    "python",
+    "pyrogram",
+    "shop"
+  ],
+  "repository": "https://github.com/your-github-username/your-repo-name",
+  "stack": "container",
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ]
+}
