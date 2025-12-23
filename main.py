@@ -5,7 +5,7 @@ from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton, CallbackQ
 # --- CONFIGURATION (Apni Details Bharein) ---
 API_ID = 25609334
 API_HASH = "ad0ff353206ea1ebce1ab8bfca9f3f7b"
-BOT_TOKEN = "8038919105:AAHvf-boHewHQlS9JJDNpztvWNSmkW2qRCk"
+BOT_TOKEN = "8326967306:AAEelrj8-8edm9Ebd4rMiFdCDW8YnWlvnQU"
 
 # ⚠️ APNA ADMIN ID YAHAN DAALEIN (Numbers only)
 ADMIN_ID = 8217013403
