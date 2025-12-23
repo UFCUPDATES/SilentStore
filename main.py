@@ -12,10 +12,11 @@ UPI_ID = "the.luckyxrajakumar@fam"     # Your UPI ID
 # 🔥 QR CODE IMAGE LINK 🔥
 QR_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg" 
 
-# 💲 USDT (TRC20) WALLET ADDRESS 💲
-USDT_ADDRESS = "TXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 
+# 🔥 WELCOME IMAGE LINK 🔥
+START_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg" 
 
-# 💱 Exchange Rate ($1 = ₹87)
+# 💲 USDT WALLET 💲
+USDT_ADDRESS = "TXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 
 USD_RATE = 87 
 
 app = Client("ShopBot", api_id=API_ID, api_hash=API_HASH, bot_token=BOT_TOKEN)
@@ -24,7 +25,7 @@ app = Client("ShopBot", api_id=API_ID, api_hash=API_HASH, bot_token=BOT_TOKEN)
 USER_STATE = {}   
 ADMIN_STATE = {}  
 
-# --- PRODUCTS DATA (WITH EMOJIS) ---
+# --- PRODUCTS DATA ---
 SHOP_DATA = {
     "ott": {
         "title": "🎬 OTT & Entertainment",
@@ -54,7 +55,7 @@ SHOP_DATA = {
         ]
     },
     "tools": {
-        "title": "🎨 Tools Ai & Work",
+        "title": "🎨 Tools & Work",
         "items": [
             {"id": "canva_1m", "name": "🎨 Canva Pro - 1 Month", "price": 25},
             {"id": "canva_3m", "name": "🎨 Canva Pro - 3 Months", "price": 50},
@@ -81,11 +82,10 @@ SHOP_DATA = {
 
 # --- START COMMAND ---
 @app.on_message(filters.command("start"))
-async def start(_, message):
+async def start(client, message):
     if message.from_user.id in USER_STATE: del USER_STATE[message.from_user.id]
     
     user_mention = message.from_user.mention 
-    
     text = (
         f"👋 **Hello {user_mention}!**\n"
         f"**Welcome to Premium Store!** 🛒\n\n"
@@ -97,7 +97,8 @@ async def start(_, message):
         [InlineKeyboardButton("🎨 Tools & Work", callback_data="cat_tools"), InlineKeyboardButton("🛡 VPN & Others", callback_data="cat_vpn_other")],
         [InlineKeyboardButton("⚠️ Report Issue", callback_data="report_issue")]
     ])
-    await message.reply_text(text, reply_markup=buttons)
+    
+    await message.reply_photo(photo=START_IMAGE_URL, caption=text, reply_markup=buttons)
 
 # --- CALLBACK HANDLER ---
 @app.on_callback_query()
@@ -114,9 +115,12 @@ async def handle_cb(client, callback: CallbackQuery):
             usd_price = round(item['price'] / USD_RATE, 2)
             cb_data = f"pay_select|{key}|{item['id']}"
             btns.append([InlineKeyboardButton(f"{item['name']} - ₹{item['price']} (${usd_price})", callback_data=cb_data)])
-            
         btns.append([InlineKeyboardButton("🔙 Back", callback_data="main_menu")])
-        await callback.message.edit_text(f"📂 **{cat['title']}**", reply_markup=InlineKeyboardMarkup(btns))
+        
+        try: await callback.message.edit_text(f"📂 **{cat['title']}**", reply_markup=InlineKeyboardMarkup(btns))
+        except: 
+            await callback.message.delete()
+            await callback.message.reply_text(f"📂 **{cat['title']}**", reply_markup=InlineKeyboardMarkup(btns))
 
     # 2. SELECT PAYMENT METHOD
     elif data.startswith("pay_select|"):
@@ -136,236 +140,157 @@ async def handle_cb(client, callback: CallbackQuery):
             [InlineKeyboardButton("🔙 Back", callback_data=f"cat_{key}")]
         ])
         
-        try:
-            await callback.message.edit_text(text, reply_markup=btns)
-        except:
+        try: await callback.message.edit_text(text, reply_markup=btns)
+        except: 
             await callback.message.delete()
             await callback.message.reply_text(text, reply_markup=btns)
 
-    # 3A. SHOW UPI / QR CODE
-    elif data.startswith("method_upi|"):
+    # 3. SHOW UPI / USDT DETAILS
+    elif data.startswith("method_upi|") or data.startswith("method_usdt|"):
+        is_upi = data.startswith("method_upi")
         _, key, item_id = data.split("|")
         item = next((i for i in SHOP_DATA[key]["items"] if i["id"] == item_id), None)
         
-        text = (
-            f"💳 **Payment Request (UPI)**\n"
-            f"━━━━━━━━━━━━━━\n"
-            f"🛒 **Item:** {item['name']}\n"
-            f"💰 **Amount:** ₹{item['price']}\n"
-            f"━━━━━━━━━━━━━━\n\n"
-            f"👇 **UPI ID (Tap to Copy):**\n"
-            f"`{UPI_ID}`\n\n"
-            f"👆 **Scan QR** or **Copy UPI ID** to pay."
-        )
+        method_name = "UPI" if is_upi else "USDT"
         
+        if is_upi:
+            text = (
+                f"💳 **Payment Request (UPI)**\n━━━━━━━━━━━━━━\n"
+                f"🛒 **Item:** {item['name']}\n💰 **Amount:** ₹{item['price']}\n━━━━━━━━━━━━━━\n"
+                f"👇 **UPI ID:**\n`{UPI_ID}`"
+            )
+        else:
+            usd_price = round(item['price'] / USD_RATE, 2)
+            text = (
+                f"💲 **Payment Request (USDT)**\n━━━━━━━━━━━━━━\n"
+                f"🛒 **Item:** {item['name']}\n💰 **Amount:** ${usd_price}\n━━━━━━━━━━━━━━\n"
+                f"👇 **Wallet (TRC20):**\n`{USDT_ADDRESS}`"
+            )
+            
         btns = InlineKeyboardMarkup([
-            [InlineKeyboardButton("📤 Submit Screenshot & UTR", callback_data=f"ask|{key}|{item_id}|UPI")],
+            [InlineKeyboardButton("📤 Submit Proof", callback_data=f"ask|{key}|{item_id}|{method_name}")],
             [InlineKeyboardButton("🔙 Back", callback_data=f"pay_select|{key}|{item_id}")]
         ])
         
         await callback.message.delete()
-        await callback.message.reply_photo(photo=QR_IMAGE_URL, caption=text, reply_markup=btns)
-
-    # 3B. SHOW USDT ADDRESS
-    elif data.startswith("method_usdt|"):
-        _, key, item_id = data.split("|")
-        item = next((i for i in SHOP_DATA[key]["items"] if i["id"] == item_id), None)
-        usd_price = round(item['price'] / USD_RATE, 2)
-        
-        text = (
-            f"💲 **Payment Request (USDT)**\n"
-            f"━━━━━━━━━━━━━━\n"
-            f"🛒 **Item:** {item['name']}\n"
-            f"💰 **Amount:** ${usd_price} (USDT)\n"
-            f"⚠️ **Network:** TRC20 (Tron)\n"
-            f"━━━━━━━━━━━━━━\n\n"
-            f"👇 **Wallet Address (Tap to Copy):**\n"
-            f"`{USDT_ADDRESS}`\n\n"
-            f"Please send exactly **${usd_price}**."
-        )
-        
-        btns = InlineKeyboardMarkup([
-            [InlineKeyboardButton("📤 Submit Proof / Hash", callback_data=f"ask|{key}|{item_id}|USDT")],
-            [InlineKeyboardButton("🔙 Back", callback_data=f"pay_select|{key}|{item_id}")]
-        ])
-        
-        try:
-            await callback.message.edit_text(text, reply_markup=btns)
-        except:
-            await callback.message.delete()
+        if is_upi:
+            await callback.message.reply_photo(photo=QR_IMAGE_URL, caption=text, reply_markup=btns)
+        else:
             await callback.message.reply_text(text, reply_markup=btns)
 
-    # 4. ASK FOR PROOF (SMART LOGIC HERE)
+    # 4. ASK PROOF
     elif data.startswith("ask|"):
         parts = data.split("|")
-        key = parts[1]
-        item_id = parts[2]
-        method = parts[3] 
-        
-        USER_STATE[uid] = {"step": "photo", "cat": key, "id": item_id, "method": method}
-        
-        msg_text = "Transaction Hash (TxID)" if method == "USDT" else "UTR Number"
-
+        USER_STATE[uid] = {"step": "photo", "cat": parts[1], "id": parts[2], "method": parts[3]}
         await callback.message.delete()
         await callback.message.reply_text(
-            f"📸 **Upload Proof ({method})**\n\n"
-            f"Please upload the payment screenshot containing the **{msg_text}**.", 
+            f"📸 **Upload Proof ({parts[3]})**\n\nUpload Screenshot/Transaction Hash.", 
             reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Cancel", callback_data="cancel")]])
         )
 
-    # 5. REPORT ISSUE (UPDATED)
+    # 5. REPORT ISSUE
     elif data == "report_issue":
         USER_STATE[uid] = {"step": "waiting_report"}
         await callback.message.delete()
         await callback.message.reply_text(
-            "📝 **Report an Issue**\n\n"
-            "Please send a **Message** or a **Screenshot** describing your problem.\n"
-            "The Admin will be notified immediately.",
+            "📝 **Report an Issue**\n\nSend a Message or Screenshot of your problem.",
             reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="main_menu")]])
         )
 
-    # 6. ADMIN APPROVES
+    # 6. ADMIN ACTIONS (Approve / Reject / Reply)
     elif data.startswith("appr|"):
-        target_user = int(data.split("|")[1])
-        ADMIN_STATE[uid] = {"step": "deliver", "target": target_user}
-        
-        await callback.message.edit_caption(
-            "✍️ **Approved! Now Send Product**\n\n"
-            "Type the product details (ID:Pass or Link) below.\n"
-            "The bot will forward this directly to the user."
-        )
+        target = int(data.split("|")[1])
+        ADMIN_STATE[uid] = {"step": "deliver", "target": target}
+        await callback.message.edit_caption("✍️ **Enter Product Details (ID:Pass/Link):**")
 
-    # 7. ADMIN REJECTS
     elif data.startswith("rej|"):
-        target_user = int(data.split("|")[1])
+        target = int(data.split("|")[1])
         await callback.message.edit_caption("❌ **Order Rejected.**")
-        try: await client.send_message(target_user, "❌ **Payment Rejected.**\nCheck details and try again.")
+        try: await client.send_message(target, "❌ **Payment Rejected.**\nCheck details.")
         except: pass
 
-    # 8. BACK / CANCEL
+    elif data.startswith("reply_report|"):
+        target = int(data.split("|")[1])
+        ADMIN_STATE[uid] = {"step": "reply_report", "target": target}
+        await callback.message.edit_caption("✍️ **Enter Reply for User:**")
+
+    # 7. BACK / CANCEL
     elif data == "main_menu" or data == "cancel":
         if uid in USER_STATE: del USER_STATE[uid]
-        
-        user_mention = callback.from_user.mention
-        text = (
-            f"👋 **Hello {user_mention}!**\n"
-            f"**Welcome back to Premium Store!** 🛒\n\n"
-            f"👇 **Select a Category below:**"
-        )
-        
-        buttons = InlineKeyboardMarkup([
-            [InlineKeyboardButton("🎬 OTT & Movies", callback_data="cat_ott"), InlineKeyboardButton("▶️ YouTube & Anime", callback_data="cat_yt_anime")],
-            [InlineKeyboardButton("🎨 Tools & Work", callback_data="cat_tools"), InlineKeyboardButton("🛡 VPN & Others", callback_data="cat_vpn_other")],
-            [InlineKeyboardButton("⚠️ Report Issue", callback_data="report_issue")]
-        ])
-        
-        try:
-            await callback.message.edit_text(text, reply_markup=buttons)
-        except:
-            await callback.message.delete()
-            await callback.message.reply_text(text, reply_markup=buttons)
+        await callback.message.delete()
+        await start(client, callback.message)
 
 # --- MESSAGE HANDLER ---
 @app.on_message(filters.photo | filters.text)
 async def handle_inputs(client, message):
     uid = message.from_user.id
     
-    # A. ADMIN PRODUCT DELIVERY
+    # === A. ADMIN ACTIONS ===
     if uid == ADMIN_ID and uid in ADMIN_STATE:
-        if ADMIN_STATE[uid]["step"] == "deliver":
-            target_user = ADMIN_STATE[uid]["target"]
-            product_text = message.text 
-            
+        state = ADMIN_STATE[uid]
+        target = state["target"]
+        
+        # 1. PRODUCT DELIVERY
+        if state["step"] == "deliver":
+            msg = message.text
             try:
-                await client.send_message(
-                    target_user,
-                    f"✅ **Order Verified!**\n\nHere is your Premium Account:\n━━━━━━━━━━━━\n`{product_text}`\n━━━━━━━━━━━━\n\nThank you for shopping! ❤️"
-                )
-                await message.reply_text("✅ **Sent Successfully!**")
-            except Exception as e:
-                await message.reply_text(f"⚠️ Failed to send: {e}")
+                await client.send_message(target, f"✅ **Order Verified!**\n\nHere is your Account:\n━━━━━━━━━━━━\n`{msg}`\n━━━━━━━━━━━━\nThank you! ❤️")
+                await message.reply_text("✅ **Product Sent!**")
+            except: await message.reply_text("⚠️ Failed to send.")
+        
+        # 2. REPLY TO REPORT
+        elif state["step"] == "reply_report":
+            msg = message.text
+            try:
+                await client.send_message(target, f"📩 **Message from Support:**\n\n{msg}")
+                await message.reply_text("✅ **Reply Sent!**")
+            except: await message.reply_text("⚠️ Failed to send.")
             
-            del ADMIN_STATE[uid]
-            return
+        del ADMIN_STATE[uid]
+        return
 
-    # B. USER REPORT & PAYMENT
+    # === B. USER ACTIONS ===
     if uid not in USER_STATE: return
     state = USER_STATE[uid]
 
-    # --- 1. HANDLING REPORT (TEXT & PHOTO) ---
+    # 1. HANDLE REPORT
     if state["step"] == "waiting_report":
+        admin_markup = InlineKeyboardMarkup([[InlineKeyboardButton("↩️ Reply to User", callback_data=f"reply_report|{uid}")]])
         
-        # Case 1: Text Report
         if message.text:
-            admin_text = (
-                f"⚠️ **NEW ISSUE REPORTED**\n"
-                f"━━━━━━━━━━━━━━\n"
-                f"👤 **User:** {message.from_user.mention} (ID: `{uid}`)\n"
-                f"📝 **Issue:** {message.text}\n"
-                f"━━━━━━━━━━━━━━\n"
-                f"👉 *You can reply to this user directly via DM.*"
-            )
-            await client.send_message(ADMIN_ID, admin_text)
-            await message.reply("✅ **Report Sent!**\nAdmin has received your message.")
-            del USER_STATE[uid]
-            return
-
-        # Case 2: Photo Report (Screenshot)
+            text = f"⚠️ **ISSUE REPORT**\n👤: {message.from_user.mention} (`{uid}`)\n📝: {message.text}"
+            await client.send_message(ADMIN_ID, text, reply_markup=admin_markup)
         elif message.photo:
-            caption_text = message.caption if message.caption else "No description provided."
-            admin_caption = (
-                f"⚠️ **NEW ISSUE REPORTED (SCREENSHOT)**\n"
-                f"━━━━━━━━━━━━━━\n"
-                f"👤 **User:** {message.from_user.mention} (ID: `{uid}`)\n"
-                f"📝 **Note:** {caption_text}\n"
-                f"━━━━━━━━━━━━━━"
-            )
-            await client.send_photo(ADMIN_ID, photo=message.photo.file_id, caption=admin_caption)
-            await message.reply("✅ **Screenshot Sent!**\nAdmin has received your report.")
-            del USER_STATE[uid]
-            return
-        
+            cap = f"⚠️ **ISSUE (SCREENSHOT)**\n👤: {message.from_user.mention}\n📝: {message.caption or 'No text'}"
+            await client.send_photo(ADMIN_ID, message.photo.file_id, caption=cap, reply_markup=admin_markup)
         else:
-            await message.reply("⚠️ Please send text or a photo only.")
-            return
+            return await message.reply("⚠️ Text or Photo only.")
+            
+        await message.reply("✅ **Report Sent!** Admin will contact you.")
+        del USER_STATE[uid]
+        return
 
-    # --- 2. HANDLING PAYMENT PROOF (SMART LOGIC) ---
+    # 2. HANDLE PROOF
     if state["step"] == "photo":
-        if not message.photo: return await message.reply("⚠️ Please send a Photo only.")
+        if not message.photo: return await message.reply("⚠️ Send Photo only.")
         state["pid"] = message.photo.file_id
         state["step"] = "utr"
-        
-        if state.get("method") == "USDT":
-            await message.reply("🔢 **Enter Transaction Hash / TxID (Text):**")
-        else:
-            await message.reply("🔢 **Enter UTR Number (Text):**")
-    
+        msg = "Transaction Hash" if state.get("method") == "USDT" else "UTR Number"
+        await message.reply(f"🔢 **Enter {msg}:**")
+
     elif state["step"] == "utr":
-        if not message.text: return await message.reply("⚠️ Please send the UTR/Hash as text.")
-        
+        if not message.text: return
         item = next((i for i in SHOP_DATA[state["cat"]]["items"] if i["id"] == state["id"]), None)
-        method_used = state.get("method", "Unknown")
-        usd_price = round(item['price'] / USD_RATE, 2)
         
-        caption = (
-            f"🔔 **NEW ORDER ({method_used})**\n"
-            f"━━━━━━━━━━━━━━\n"
-            f"👤 **User:** {message.from_user.mention} (ID: `{uid}`)\n"
-            f"🛒 **Item:** {item['name']}\n"
-            f"💰 **Amt:** ₹{item['price']} / ${usd_price}\n"
-            f"💳 **Via:** {method_used}\n"
-            f"🔢 **Ref/Hash:** `{message.text}`\n"
-            f"━━━━━━━━━━━━━━\n"
-            f"👇 **Click 'Approve' to send product.**"
+        cap = (
+            f"🔔 **NEW ORDER ({state.get('method')})**\n👤: {message.from_user.mention}\n"
+            f"🛒: {item['name']}\n🔢: `{message.text}`"
         )
-        
         btns = InlineKeyboardMarkup([
-            [InlineKeyboardButton("✅ Approve & Send Item", callback_data=f"appr|{uid}")],
-            [InlineKeyboardButton("❌ Reject", callback_data=f"rej|{uid}")]
+            [InlineKeyboardButton("✅ Approve", callback_data=f"appr|{uid}"), InlineKeyboardButton("❌ Reject", callback_data=f"rej|{uid}")]
         ])
-        
-        await client.send_photo(ADMIN_ID, state["pid"], caption=caption, reply_markup=btns)
-        await message.reply("✅ **Sent to Admin!**\nYou will receive the account here after verification.")
+        await client.send_photo(ADMIN_ID, state["pid"], caption=cap, reply_markup=btns)
+        await message.reply("✅ **Sent to Admin!** Please wait.")
         del USER_STATE[uid]
 
 print("Bot deployed...")
