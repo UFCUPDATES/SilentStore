@@ -1,5 +1,6 @@
 from pyrogram import Client, filters
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery, InputMediaPhoto
+from pyrogram.errors import MessageNotModified
 
 # --- CONFIGURATION (Enter Your Details Here) ---
 API_ID = 25609334           
@@ -106,7 +107,7 @@ async def handle_cb(client, callback: CallbackQuery):
     data = callback.data
     uid = callback.from_user.id
 
-    # 1. SHOW PRODUCTS (Category Selection)
+    # 1. SHOW PRODUCTS
     if data.startswith("cat_"):
         key = data.replace("cat_", "")
         cat = SHOP_DATA.get(key)
@@ -120,6 +121,7 @@ async def handle_cb(client, callback: CallbackQuery):
         
         try:
             await callback.message.edit_caption(f"📂 **{cat['title']}**", reply_markup=InlineKeyboardMarkup(btns))
+        except MessageNotModified: pass # Ignore double clicks
         except:
             try:
                 await callback.message.edit_media(InputMediaPhoto(START_IMAGE_URL, caption=f"📂 **{cat['title']}**"), reply_markup=InlineKeyboardMarkup(btns))
@@ -127,7 +129,7 @@ async def handle_cb(client, callback: CallbackQuery):
                 await callback.message.delete()
                 await client.send_photo(uid, START_IMAGE_URL, caption=f"📂 **{cat['title']}**", reply_markup=InlineKeyboardMarkup(btns))
 
-    # 2. SELECT PAYMENT METHOD (Fixed List Logic)
+    # 2. SELECT PAYMENT METHOD
     elif data.startswith("pay_select|"):
         _, key, item_id = data.split("|")
         item = next((i for i in SHOP_DATA[key]["items"] if i["id"] == item_id), None)
@@ -139,7 +141,6 @@ async def handle_cb(client, callback: CallbackQuery):
             f"👇 **Select Payment Method:**"
         )
         
-        # NOTE: btns is a LIST here (Not InlineKeyboardMarkup object)
         btns = [
             [InlineKeyboardButton("🇮🇳 UPI (INR)", callback_data=f"method_upi|{key}|{item_id}")],
             [InlineKeyboardButton("💲 USDT (Crypto)", callback_data=f"method_usdt|{key}|{item_id}")],
@@ -148,6 +149,7 @@ async def handle_cb(client, callback: CallbackQuery):
         
         try:
             await callback.message.edit_media(InputMediaPhoto(START_IMAGE_URL, caption=text), reply_markup=InlineKeyboardMarkup(btns))
+        except MessageNotModified: pass
         except:
             try: await callback.message.edit_caption(text, reply_markup=InlineKeyboardMarkup(btns))
             except: 
@@ -185,6 +187,7 @@ async def handle_cb(client, callback: CallbackQuery):
         
         try:
             await callback.message.edit_media(media, reply_markup=btns)
+        except MessageNotModified: pass
         except:
             await callback.message.delete()
             await callback.message.reply_photo(photo=(QR_IMAGE_URL if is_upi else START_IMAGE_URL), caption=text, reply_markup=btns)
@@ -198,6 +201,7 @@ async def handle_cb(client, callback: CallbackQuery):
         text = f"📸 **Upload Proof ({parts[3]})**\n\nUpload Screenshot containing **{msg_text}**."
         
         try: await callback.message.edit_caption(text, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Cancel", callback_data="cancel")]]))
+        except MessageNotModified: pass
         except: 
              await callback.message.delete()
              await callback.message.reply_text(text, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Cancel", callback_data="cancel")]]))
@@ -206,27 +210,34 @@ async def handle_cb(client, callback: CallbackQuery):
     elif data == "report_issue":
         USER_STATE[uid] = {"step": "waiting_report"}
         text = "📝 **Report an Issue**\n\nSend a Message or Screenshot of your problem."
+        
         try: await callback.message.edit_caption(text, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="main_menu")]]))
-        except: await callback.message.edit_text(text, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="main_menu")]]))
+        except MessageNotModified: pass
+        except: 
+            await callback.message.delete()
+            await client.send_photo(uid, START_IMAGE_URL, caption=text, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="main_menu")]]))
 
-    # 6. ADMIN ACTIONS (Approve/Reject)
+    # 6. ADMIN ACTIONS
     elif data.startswith("appr|"):
         target = int(data.split("|")[1])
         ADMIN_STATE[uid] = {"step": "deliver", "target": target}
-        await callback.message.edit_caption("✍️ **Enter Product Details (ID:Pass/Link):**")
+        try: await callback.message.edit_caption("✍️ **Enter Product Details (ID:Pass/Link):**")
+        except MessageNotModified: pass
 
     elif data.startswith("rej|"):
         target = int(data.split("|")[1])
-        await callback.message.edit_caption("❌ **Order Rejected.**")
+        try: await callback.message.edit_caption("❌ **Order Rejected.**")
+        except MessageNotModified: pass
         try: await client.send_message(target, "❌ **Payment Rejected.**\nCheck details.")
         except: pass
 
     elif data.startswith("reply_report|"):
         target = int(data.split("|")[1])
         ADMIN_STATE[uid] = {"step": "reply_report", "target": target}
-        await callback.message.edit_caption("✍️ **Enter Reply for User:**")
+        try: await callback.message.edit_caption("✍️ **Enter Reply for User:**")
+        except MessageNotModified: pass
 
-    # 7. MAIN MENU (Back/Cancel)
+    # 7. MAIN MENU
     elif data == "main_menu" or data == "cancel":
         if uid in USER_STATE: del USER_STATE[uid]
         
@@ -245,6 +256,7 @@ async def handle_cb(client, callback: CallbackQuery):
         
         try:
             await callback.message.edit_media(InputMediaPhoto(START_IMAGE_URL, caption=text), reply_markup=buttons)
+        except MessageNotModified: pass
         except:
             await callback.message.delete()
             await client.send_photo(uid, START_IMAGE_URL, caption=text, reply_markup=buttons)
