@@ -39,175 +39,212 @@ DESC_JIO = (
 
 # --- PRODUCTS DATA ---
 SERVICES = {
+    # --- SPOTIFY PREMIUM ---
     "spotify": {
         "name": "Spotify Premium",
         "type": "std",
-        "currency": "$",
-        "desc": (
-            "📱 **Spotify Premium Plans**\n"
-            "🎵 Ad-Free • High Audio • Offline\n\n"
-            "✔️ **Lite ($2.5):** 1 Acc, ~160kbps\n"
-            "✔️ **Standard ($4):** 1 Acc, ~320kbps, Offline\n"
-            "✔️ **Platinum ($6):** 3 Accs, Lossless, AI DJ"
-        ),
+        "desc": "📱 **Spotify Premium**\n\n🎵 Ad-Free Music • Better Sound • Smooth Experience\n\n⚡️ Stable Access • Instant Setup\n📩 **Order Now:** @SellerSilent_Official\n\n✨ Music without limits. One month at a time.\n\n👇 Select duration and pricing:",
         "plans": [
             {"id": "lite", "label": "✔️ Lite Plan", "price": 2.5},
             {"id": "std", "label": "✔️ Standard Plan", "price": 4},
             {"id": "plat", "label": "✔️ Platinum Plan", "price": 6}
         ]
     },
-    "netflix": {
-        "name": "Netflix (Shared)",
-        "type": "std",
-        "desc": "🎬 **Netflix 4K Shared**\n• 1 Profile with PIN\n• TV/Mobile/Laptop",
-        "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 99}]
-    },
+
+    # --- OTP / MOBILE BASED SERVICES ---
     "hotstar_sup": {
         "name": "Hotstar Super",
         "type": "otp",
-        "desc": DESC_JIO,
-        "plans": [{"id": "1m", "label": "📺 Super 1 Month", "price": 60}]
+        "desc": "🎬 **Hotstar Super Plan**\n\n✔️ Single Device Plan\n✔️ Login via OTP\n✔️ Ad-free streaming\n✔️ Works on Mobile, TV & Laptop\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 60}]
     },
     "hotstar_prem": {
-        "name": "Hotstar Premium",
+        "name": "Hotstar Premium Plan",
         "type": "otp",
-        "desc": "🎬 **Hotstar Premium**\n• 4K UHD • Ad-free • Mobile/TV/Laptop",
+        "desc": "🎬 **Hotstar Premium Plan**\n\n✔️ Single Device Plan\n✔️ Login via OTP\n✔️ Ad-free streaming\n✔️ Supports up to 4K UHD\n✔️ Works on Mobile, TV & Laptop\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
         "plans": [
-            {"id": "1m", "label": "💎 1 Month", "price": 79},
-            {"id": "3m", "label": "💎 3 Months", "price": 199}
+            {"id": "1m", "label": "⏱️ 1 Month", "price": 79},
+            {"id": "3m", "label": "⏱️ 3 Months", "price": 199}
         ]
     },
     "sonyliv": {
-        "name": "SonyLIV (4K)",
+        "name": "SonyLIV (4K Plan)",
         "type": "otp",
-        "desc": DESC_JIO,
+        "desc": "📺 **SonyLIV Premium**\n\n✔️ Single Device Plan\n✔️ Login via OTP\n✔️ Ad-free streaming\n✔️ Works on Mobile, TV & Laptop\n\n👇 Select duration and pricing:",
         "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 60}]
     },
     "zee5": {
-        "name": "Zee5 Premium",
+        "name": "Zee5 Premium (1080p)",
         "type": "otp",
-        "desc": DESC_JIO,
+        "desc": "📺 **Zee5 Premium**\n\n✔️ Single Device Plan\n✔️ Login via OTP\n✔️ Ad-free streaming\n✔️ Works on Mobile, TV & Laptop\n\n👇 Select duration and pricing:",
         "plans": [{"id": "1y", "label": "⏱️ 1 Year", "price": 199}]
     },
     "hoichoi": {
         "name": "Hoichoi Premium",
         "type": "otp",
-        "desc": DESC_JIO,
+        "desc": "📺 **Hoichoi Premium**\n\n✔️ Single Device Plan\n✔️ Login via OTP\n✔️ Ad-free streaming\n✔️ Works on Mobile, TV & Laptop\n\n👇 Select duration and pricing:",
         "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 40}]
     },
-    "prime": {
-        "name": "Amazon Prime",
+
+    # --- EMAIL / GMAIL BASED SERVICES ---
+    "canva": {
+        "name": "Canva Premium (EDU)",
         "type": "std",
-        "desc": "Activated on your Email.\n1 Month = Shared | 6 Month = Private",
+        "desc": "🎨 **Canva Premium (EDU)**\n\n✔️ Activated via email invite\n✔️ Personal / Education account\n✔️ Ad-free premium templates\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
         "plans": [
-            {"id": "1m", "label": "⏱️ 1 Month", "price": 49},
-            {"id": "6m", "label": "⏱️ 6 Months", "price": 99}
-        ]
-    },
-    "yt_prem": {
-        "name": "YouTube Premium",
-        "type": "std",
-        "desc": "Family Invite or Account.\n⚠️ 12-Month Family restriction applies.",
-        "plans": [
-            {"id": "inv", "label": "📩 Invite 1M", "price": 29},
-            {"id": "fam", "label": "👨‍👩‍👧 Family Acc 1M", "price": 59},
-            {"id": "ind", "label": "👤 Individual 1M", "price": 59}
+            {"id": "1m", "label": "⏱️ 1 Month", "price": 25},
+            {"id": "3m", "label": "⏱️ 3 Months", "price": 50},
+            {"id": "6m", "label": "⏱️ 6 Months", "price": 75},
+            {"id": "12m", "label": "⏱️ 12 Months", "price": 100}
         ]
     },
     "crunchy": {
-        "name": "Crunchyroll",
+        "name": "Crunchyroll Mega Fan",
         "type": "std",
-        "desc": "🎬 **Crunchyroll Mega Fan**\nSingle Device Access (Shared)",
+        "desc": "🍿 **Crunchyroll Mega Fan**\n\n✔️ Single Device Access\n✔️ Email & Password Provided\n\n👇 Select duration and pricing:",
         "plans": [
-            {"id": "1m", "label": "1 Month", "price": 49},
-            {"id": "3m", "label": "3 Months", "price": 99},
-            {"id": "6m", "label": "6 Months", "price": 149},
-            {"id": "12m", "label": "12 Months", "price": 199}
+            {"id": "1m", "label": "⏱️ 1 Month", "price": 49},
+            {"id": "3m", "label": "⏱️ 3 Months", "price": 99},
+            {"id": "6m", "label": "⏱️ 6 Months", "price": 149},
+            {"id": "12m", "label": "⏱️ 12 Months", "price": 199}
         ]
     },
     "gemini": {
         "name": "Gemini AI",
         "type": "std",
-        "desc": "Google One Family Invite / Account",
+        "desc": "🤖 **Gemini AI**\n\n✔️ Email-based activation\n✔️ Multi-device use\n✔️ Family / 2TB options available\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
         "plans": [
-            {"id": "2tb_1m", "label": "☁️ 2TB + AI (1M)", "price": 35},
-            {"id": "2tb_1y", "label": "☁️ 2TB + AI (1Y)", "price": 150},
-            {"id": "ultra_1m", "label": "⚡ Ultra 1 Month", "price": 999}
-        ]
-    },
-    "chatgpt": {
-        "name": "ChatGPT",
-        "type": "std",
-        "desc": "On your Email.",
-        "plans": [
-            {"id": "plus", "label": "➕ Plus (1 Month)", "price": 299},
-            {"id": "go", "label": "🚀 Go (1 Year)", "price": 249}
-        ]
-    },
-    "canva": {
-        "name": "Canva Pro",
-        "type": "std",
-        "desc": "Education Invite on Email.",
-        "plans": [
-            {"id": "1m", "label": "1 Month", "price": 25},
-            {"id": "6m", "label": "6 Months", "price": 70},
-            {"id": "12m", "label": "1 Year", "price": 90}
+            {"id": "2tb_1m", "label": "☁️ 2TB + AI (1 Month)", "price": 35},
+            {"id": "2tb_1y", "label": "☁️ 2TB + AI (1 Year)", "price": 150},
+            {"id": "ultra_1m", "label": "⚡ Ultra (1 Month)", "price": 999}
         ]
     },
     "coursera": {
         "name": "Coursera Premium",
         "type": "std",
-        "desc": "🎓 Learn without limits.\n1 Year Subscription.",
+        "desc": "🎓 **Coursera Premium Subscription**\n\n✔️ 1 Year Access to all courses\n✔️ Activated on your email\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
         "plans": [{"id": "1y", "label": "⏱️ 1 Year", "price": 1299}]
     },
     "applemusic": {
         "name": "Apple Music",
         "type": "std",
-        "desc": "🎵 Stream Ad-free music.",
+        "desc": "🎵 **Apple Music Subscription**\n\n✔️ Ad-free streaming\n✔️ Multi-device use\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
         "plans": [{"id": "6m", "label": "⏱️ 6 Months", "price": 399}]
     },
     "linkedin": {
         "name": "LinkedIn Career",
         "type": "std",
-        "desc": "💼 Boost your career.",
+        "desc": "💼 **LinkedIn Premium Career**\n\n✔️ Boost professional profile\n✔️ Access Premium job features\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
         "plans": [{"id": "3m", "label": "⏱️ 3 Months", "price": 299}]
     },
     "capcut": {
         "name": "CapCut Pro",
         "type": "std",
-        "desc": "🎬 Video Editing Unlocked.",
+        "desc": "🎬 **CapCut Pro Subscription**\n\n✔️ Unlock all premium video editing features\n✔️ Ad-free editing experience\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
         "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 299}]
     },
     "proton": {
         "name": "Proton VPN",
         "type": "std",
-        "desc": "🔒 Secure & Private. On Mail.",
+        "desc": "🔒 **Proton VPN Subscription**\n\n✔️ Secure & private browsing\n✔️ Activated on your email\n✔️ Multi-device support\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
         "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 299}]
     },
-    "appletv": {
-        "name": "Apple TV+",
+
+    # --- SHARED / FAMILY ACCOUNT SERVICES ---
+    "prime": {
+        "name": "Prime Video",
         "type": "std",
-        "desc": "🍎 Apple Originals.",
-        "plans": [{"id": "6m", "label": "⏱️ 6 Months", "price": 399}]
+        "desc": "🎬 **Prime Video**\n\n• 1 Month: Shared (5 users, one-time login)\n• 6 Months: Personal on your email\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "plans": [
+            {"id": "1m", "label": "⏱️ 1 Month (Shared)", "price": 49},
+            {"id": "6m", "label": "⏱️ 6 Months (Personal)", "price": 99}
+        ]
     },
-    # SHORT DRAMA APPS
+    "yt_prem": {
+        "name": "YouTube Premium",
+        "type": "std",
+        "desc": "📺 **YouTube Premium – Family / Account**\n\n✔️ Family Invite or Full Account\n✔️ 1 Month usage\n⚠️ 12-month family switch restriction applies\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "plans": [
+            {"id": "inv", "label": "📩 Family Invite 1 Month", "price": 29},
+            {"id": "fam", "label": "👨‍👩‍👧 Full Family Account 1 Month", "price": 59},
+            {"id": "ind", "label": "👤 Individual Plan 1 Month", "price": 59}
+        ]
+    },
+
+    # --- SHORT DRAMA PREMIUM ---
     "quicktv": {
         "name": "Quick TV",
         "type": "std",
-        "desc": "📺 Short Drama App",
-        "plans": [{"id": "sub", "label": "Subscription", "price": 29}]
+        "desc": "🎬 **Short Drama Premium Access**\n\n✔️ Unlimited premium short drama episodes\n✔️ HD Streaming & Ad-free\n✔️ Access via account / email login\n\n👇 Select duration and pricing:",
+        "plans": [{"id": "sub", "label": "Premium Subscription", "price": 29}]
     },
     "kukutv": {
         "name": "Kuku TV",
         "type": "std",
-        "desc": "📺 Short Drama App",
-        "plans": [{"id": "sub", "label": "Subscription", "price": 29}]
+        "desc": "🎬 **Short Drama Premium Access**\n\n✔️ Unlimited premium short drama episodes\n✔️ HD Streaming & Ad-free\n✔️ Access via account / email login\n\n👇 Select duration and pricing:",
+        "plans": [{"id": "sub", "label": "Premium Subscription", "price": 29}]
     },
     "dash": {
         "name": "Dash Reels",
         "type": "std",
-        "desc": "📺 Short Drama App",
-        "plans": [{"id": "sub", "label": "Subscription", "price": 29}]
+        "desc": "🎬 **Short Drama Premium Access**\n\n✔️ Unlimited premium short drama episodes\n✔️ HD Streaming & Ad-free\n✔️ Access via account / email login\n\n👇 Select duration and pricing:",
+        "plans": [{"id": "sub", "label": "Premium Subscription", "price": 29}]
+    },
+
+    # --- DESIGN / EDUCATION / VPN / SECURITY ---
+    "adobe_cc": {
+        "name": "Adobe Creative Cloud",
+        "type": "std",
+        "desc": "🎨 **Adobe Creative Cloud**\n\n✔️ Full access to Adobe apps for 4 months\n✔️ Email-based activation\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "plans": [{"id": "4m", "label": "⏱️ 4 Months", "price": 499}]
+    },
+    "ms365": {
+        "name": "Microsoft 365",
+        "type": "std",
+        "desc": "📱 **Microsoft 365**\n\n✔️ Lifetime Access\n✔️ Email-based activation\n✔️ Multi-device support\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "plans": [{"id": "lifetime", "label": "Lifetime Access", "price": 499}]
+    },
+    "gemini_pro": {
+        "name": "Gemini Pro — Full Account",
+        "type": "std",
+        "desc": "🤖 **Gemini Pro**\n\n✔️ Full account access\n✔️ Email-based activation\n✔️ Multi-device use\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "plans": [
+            {"id": "1m", "label": "⏱️ 1 Month", "price": 99},
+            {"id": "12m", "label": "⏱️ 12 Months", "price": 499}
+        ]
+    },
+    "google_one": {
+        "name": "Google One (Family Invite)",
+        "type": "std",
+        "desc": "☁️ **Google One Family Invite**\n\n✔️ Activated via email\n✔️ Family account access\n⚠️ Note: Email can join/switch families only twice in 12 months\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "plans": [
+            {"id": "1m", "label": "⏱️ 1 Month", "price": 49},
+            {"id": "12m", "label": "⏱️ 12 Months", "price": 499}
+        ]
+    },
+    "times_prime": {
+        "name": "Times Prime Code",
+        "type": "std",
+        "desc": "🎁 **Times Prime Code**\n\n✔️ 12 Months Subscription\n✔️ Activated on your email\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "plans": [{"id": "12m", "label": "⏱️ 12 Months", "price": 199}]
+    },
+    "loveable_mail": {
+        "name": "Loveable On Mail",
+        "type": "std",
+        "desc": "💌 **Loveable On Mail**\n\n✔️ 2 Months access\n✔️ Email-based activation\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "plans": [{"id": "2m", "label": "⏱️ 2 Months", "price": 599}]
+    },
+    "surfshark": {
+        "name": "Surfshark VPN",
+        "type": "std",
+        "desc": "🌍 **Surfshark VPN**\n\n✔️ 1 Month subscription\n✔️ Email-based activation\n✔️ Secure & private browsing\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 69}]
+    },
+    "octohide": {
+        "name": "Octohide VPN (On Mail)",
+        "type": "std",
+        "desc": "🛡 **Octohide VPN**\n\n✔️ 3 Months subscription\n✔️ Email-based activation\n✔️ Secure & private browsing\n\n📌 Important: Follow all rules sent after payment.\n\n👇 Select duration and pricing:",
+        "plans": [{"id": "3m", "label": "⏱️ 3 Months", "price": 99}]
     }
 }
 
