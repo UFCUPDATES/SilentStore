@@ -2,16 +2,16 @@ from pyrogram import Client, filters
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
 
 # --- CONFIGURATION (Apni Details Yahan Bharein) ---
-API_ID = 12345678           # my.telegram.org se lein
-API_HASH = "apka_api_hash_yahan_dalein"
-BOT_TOKEN = "botfather_wala_token_yahan_dalein"
+API_ID = 25609334           # my.telegram.org se lein
+API_HASH = "ad0ff353206ea1ebce1ab8bfca9f3f7b"
+BOT_TOKEN = "8038919105:AAHvf-boHewHQlS9JJDNpztvWNSmkW2qRCk"
 
-ADMIN_ID = 123456789        # Apna Telegram ID (Jisko payment proof aayega)
-UPI_ID = "yourname@upi"     # Apna UPI ID (Paytm/PhonePe/Gpay)
+ADMIN_ID = 8217013403        # Apna Telegram ID (Jisko payment proof aayega)
+UPI_ID = "the.luckyxrajakumar@fam"     # Apna UPI ID (Paytm/PhonePe/Gpay)
 
 # 🔥 YAHAN APNE QR CODE IMAGE KA LINK DAALEIN 🔥
 # (Telegram par photo bhej kar uska link copy karein ya Imgur link daalein)
-QR_IMAGE_URL = "https://your-image-link.com/qr.jpg" 
+QR_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg" 
 
 app = Client("ShopBot", api_id=API_ID, api_hash=API_HASH, bot_token=BOT_TOKEN)
 
