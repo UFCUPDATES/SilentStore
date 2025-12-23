@@ -2,7 +2,7 @@ import asyncio
 from pyrogram import Client, filters
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery, InputMediaPhoto
 
-# --- CONFIGURATION ---
+# --- CONFIGURATION (Apna Data Dalein) ---
 API_ID = 25609334
 API_HASH = "ad0ff353206ea1ebce1ab8bfca9f3f7b"
 BOT_TOKEN = "8038919105:AAHvf-boHewHQlS9JJDNpztvWNSmkW2qRCk"
@@ -14,311 +14,125 @@ UPI_ID = "the.luckyxrajakumar@fam"
 # Images
 QR_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg" 
 START_IMAGE_URL = "https://files.catbox.moe/8ietvv.jpg"
-USDT_ADDRESS = "TXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 
-USD_RATE = 87 
 
 app = Client("SilentStore", api_id=API_ID, api_hash=API_HASH, bot_token=BOT_TOKEN)
 
 # --- MEMORY & STATES ---
 USER_STATE = {}
-# State Constants
-ST_PHOTO = 1
-ST_UTR = 2
-ST_WAIT_NUM = 3   # Waiting for User to send Number
-ST_WAIT_OTP = 4   # Waiting for User to send OTP
-ST_ADMIN_TXT = 5  # Admin typing Creds
 
-# --- COMMON DESCRIPTIONS (From Video) ---
-DESC_OTP_JIO = (
-    "To activate your subscription, you will need to provide:\n\n"
-    "- Your mobile number\n"
-    "- The OTP (from JioFiber) sent to that number\n\n"
-    "We will link your mobile number with JioFiber to activate your subscription.\n\n"
-    "✅ This activation process is 100% secure\n"
-    "✅ Trusted by Silent Store customers\n\n"
-    "👇 Select duration and pricing:"
-)
+# Steps Tracking
+ST_PHOTO = 1       # Screenshot bhejo
+ST_UTR = 2         # UTR bhejo
+ST_WAIT_EMAIL = 3  # Email bhejo (Invite products)
+ST_WAIT_NUM = 4    # Number bhejo (OTP products)
+ST_WAIT_OTP = 5    # OTP bhejo
+ST_ADMIN_TXT = 6   # Admin ID/Pass likh raha hai
 
-DESC_EMAIL_INVITE = (
-    "You'll receive a Google One/Family Invite directly on your email.\n\n"
-    "⚠️ **Please Note:**\n"
-    "- An email can join or switch Google Families only **twice within a 12-month period**.\n"
-    "- If you've already reached this limit, you won't be able to join the family plan.\n"
-    "- We are not responsible if you're unable to join due to Google's 12-month family restriction policy.\n\n"
-    "👇 Select duration and pricing:"
-)
+# --- TEXT DESCRIPTIONS ---
+DESC_OTP = "• Activation via Mobile Number & OTP.\n• 100% Secure & Trusted."
+DESC_INVITE = "• Subscription activated on your Email.\n• We will send an invite link."
+DESC_IDPASS = "• We will provide Email & Password.\n• Login and enjoy."
 
-DESC_ID_PASS = (
-    "We will provide you with an **email and password** for the account.\n\n"
-    "You can use this access for the specified duration of your subscription.\n\n"
-    "👇 Select duration and pricing:"
-)
-
-# --- PRODUCTS DATA ---
-SERVICES = {
-    # --- SPOTIFY PREMIUM ---
-    "spotify": {
-    "name": "Spotify Premium",
-    "type": "std",
-    "currency": "$",
-    "desc": "📱 **Spotify Premium**\n\nTo activate your subscription, please provide the email address on which you want Spotify Premium.\n\nWe will then send an invite to your email. Once you accept and join, your subscription will be activated.\n\n👇 Select duration and pricing:",
-    "plans": [
-        {"id": "lite", "label": "✔️ Lite Plan", "price": 2.5},
-        {"id": "std", "label": "✔️ Standard Plan", "price": 4},
-        {"id": "plat", "label": "✔️ Platinum Plan", "price": 6}
-        ]
-    },
-
-    # --- OTP / MOBILE BASED SERVICES (Video Description Applied) ---
-    "hotstar_sup": {
-        "name": "Hotstar Super",
-        "type": "otp",
-        "desc": f"🎬 **Hotstar Super**\n\n{DESC_OTP_JIO}",
-        "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 60}]
-    },
-    "hotstar_prem": {
-        "name": "Hotstar Premium Plan",
-        "type": "otp",
-        "desc": f"🎬 **Hotstar Premium Plan**\n\n{DESC_OTP_JIO}",
-        "plans": [
-            {"id": "1m", "label": "⏱️ 1 Month", "price": 79},
-            {"id": "3m", "label": "⏱️ 3 Months", "price": 199}
-        ]
-    },
-    "sonyliv": {
-        "name": "SonyLIV (4K Plan)",
-        "type": "otp",
-        "desc": f"📺 **SonyLIV Premium**\n\n{DESC_OTP_JIO}",
-        "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 60}]
-    },
-    "zee5": {
-        "name": "Zee5 Premium (1080p)",
-        "type": "otp",
-        "desc": f"📺 **Zee5 Premium**\n\n{DESC_OTP_JIO}",
-        "plans": [{"id": "1y", "label": "⏱️ 1 Year", "price": 199}]
-    },
-    "hoichoi": {
-        "name": "Hoichoi Premium",
-        "type": "otp",
-        "desc": f"📺 **Hoichoi Premium**\n\n{DESC_OTP_JIO}",
-        "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 40}]
-    },
-
-    # --- EMAIL / GMAIL BASED SERVICES ---
-    "canva": {
-        "name": "Canva Premium (EDU)",
-        "type": "std",
-        "desc": "🎨 **Canva Premium (edu)**\n\nTo activate your subscription, please provide the email address on which you want Canva Premium.\n\nWe will then send an invite to your email.\nOnce you accept and join, your subscription will be activated for the specified duration.\n\n👇 Select duration and pricing:",
-        "plans": [
-            {"id": "1m", "label": "⏱️ 1 Month", "price": 25},
-            {"id": "3m", "label": "⏱️ 3 Months", "price": 50},
-            {"id": "6m", "label": "⏱️ 6 Months", "price": 75},
-            {"id": "12m", "label": "⏱️ 12 Months", "price": 100}
-        ]
-    },
-    "crunchy": {
-        "name": "Crunchyroll Mega Fan",
-        "type": "std",
-        "desc": f"🍿 **Crunchyroll Mega Fan**\n\n{DESC_ID_PASS}",
-        "plans": [
-            {"id": "1m", "label": "⏱️ 1 Month", "price": 49},
-            {"id": "3m", "label": "⏱️ 3 Months", "price": 99},
-            {"id": "6m", "label": "⏱️ 6 Months", "price": 149},
-            {"id": "12m", "label": "⏱️ 12 Months", "price": 199}
-        ]
-    },
-    "gemini": {
-        "name": "Gemini AI",
-        "type": "std",
-        "desc": f"🤖 **Gemini Premium + 2TB**\n\n{DESC_EMAIL_INVITE}",
-        "plans": [
-            {"id": "2tb_1m", "label": "☁️ 2TB + AI (1 Month)", "price": 35},
-            {"id": "2tb_1y", "label": "☁️ 2TB + AI (1 Year)", "price": 150},
-            {"id": "ultra_1m", "label": "⚡ Ultra (1 Month)", "price": 999}
-        ]
-    },
-    "coursera": {
-        "name": "Coursera Premium",
-        "type": "std",
-        "desc": f"🎓 **Coursera Premium Subscription**\n\nWe will activate the subscription on your email for the specified duration.\n\nRequirements: Email address to send invite.\n\n👇 Select duration and pricing:",
-        "plans": [{"id": "1y", "label": "⏱️ 1 Year", "price": 1299}]
-    },
-    "applemusic": {
-        "name": "Apple Music",
-        "type": "std",
-        "desc": f"🎵 **Apple Music Subscription**\n\n{DESC_ID_PASS}",
-        "plans": [{"id": "6m", "label": "⏱️ 6 Months", "price": 399}]
-    },
-    "linkedin": {
-        "name": "LinkedIn Career",
-        "type": "std",
-        "desc": "💼 **LinkedIn Premium Career**\n\nWe will activate the subscription on your LinkedIn account via a redeem link or login.\n\n👇 Select duration and pricing:",
-        "plans": [{"id": "3m", "label": "⏱️ 3 Months", "price": 299}]
-    },
-    "capcut": {
-        "name": "CapCut Pro",
-        "type": "std",
-        "desc": f"🎬 **CapCut Pro Subscription**\n\n{DESC_ID_PASS}",
-        "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 299}]
-    },
-    "proton": {
-        "name": "Proton VPN",
-        "type": "std",
-        "desc": f"🔒 **Proton VPN Subscription**\n\n{DESC_ID_PASS}",
-        "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 299}]
-    },
-
-    # --- SHARED / FAMILY ACCOUNT SERVICES (Exact Video Text) ---
-    "prime": {
-        "name": "Prime Video",
-        "type": "std",
-        "desc": "🎬 **Prime Video Offer Details**\n\n- **1 Month Prime Video is shared.** (5 people will use the same account, one time login only)\n- **6 Months Prime Video is personal** and will be activated on your own email. (You can use it on up to 5 devices)\n\n📌 **Important:** Make sure to follow all rules and instructions that will be sent to you after payment.\n\n👇 Select duration and pricing:",
-        "plans": [
-            {"id": "1m", "label": "⏱️ 1 Month (Shared)", "price": 49},
-            {"id": "6m", "label": "⏱️ 6 Months (Personal)", "price": 99}
-        ]
-    },
-    "yt_prem": {
-        "name": "YouTube Premium",
-        "type": "std",
-        "desc": f"📺 **YouTube Premium**\n\n{DESC_EMAIL_INVITE}",
-        "plans": [
-            {"id": "inv", "label": "📩 Family Invite 1 Month", "price": 29},
-            {"id": "fam", "label": "👨‍👩‍👧 Full Family Account 1 Month", "price": 59},
-            {"id": "ind", "label": "👤 Individual Plan 1 Month", "price": 59}
-        ]
-    },
-
-    # --- SHORT DRAMA PREMIUM ---
-    "quicktv": {
-        "name": "Quick TV",
-        "type": "std",
-        "desc": f"🎬 **Quick TV Premium**\n\n{DESC_ID_PASS}",
-        "plans": [{"id": "sub", "label": "Premium Subscription", "price": 29}]
-    },
-    "kukutv": {
-        "name": "Kuku TV",
-        "type": "std",
-        "desc": f"🎬 **Kuku TV Premium**\n\n{DESC_ID_PASS}",
-        "plans": [{"id": "sub", "label": "Premium Subscription", "price": 29}]
-    },
-    "dash": {
-        "name": "Dash Reels",
-        "type": "std",
-        "desc": f"🎬 **Dash Reels Premium**\n\n{DESC_ID_PASS}",
-        "plans": [{"id": "sub", "label": "Premium Subscription", "price": 29}]
-    },
-
-    # --- DESIGN / EDUCATION / VPN / SECURITY ---
-    "adobe_cc": {
-        "name": "Adobe Creative Cloud",
-        "type": "std",
-        "desc": "🎨 **Adobe Creative Cloud**\n\nWe will activate the subscription on your email for the specified duration.\n\n**Requirements:** Email and Password of your Adobe account.\n\n👇 Select duration and pricing:",
-        "plans": [{"id": "4m", "label": "⏱️ 4 Months", "price": 499}]
-    },
-    "ms365": {
-        "name": "Microsoft 365",
-        "type": "std",
-        "desc": f"📱 **Microsoft 365**\n\n{DESC_ID_PASS}",
-        "plans": [{"id": "lifetime", "label": "Lifetime Access", "price": 499}]
-    },
-    "gemini_pro": {
-        "name": "Gemini Pro — Full Account",
-        "type": "std",
-        "desc": f"🤖 **Gemini Pro Full Account**\n\n{DESC_ID_PASS}",
-        "plans": [
-            {"id": "1m", "label": "⏱️ 1 Month", "price": 99},
-            {"id": "12m", "label": "⏱️ 12 Months", "price": 499}
-        ]
-    },
-    "google_one": {
-        "name": "Google One (Family Invite)",
-        "type": "std",
-        "desc": f"☁️ **Google One Storage**\n\n{DESC_EMAIL_INVITE}",
-        "plans": [
-            {"id": "1m", "label": "⏱️ 1 Month", "price": 49},
-            {"id": "12m", "label": "⏱️ 12 Months", "price": 499}
-        ]
-    },
-    "times_prime": {
-        "name": "Times Prime Code",
-        "type": "std",
-        "desc": "🎁 **Times Prime Code**\n\nWe will send a unique 12-Month activation code to your email/chat.\n\n👇 Select duration and pricing:",
-        "plans": [{"id": "12m", "label": "⏱️ 12 Months", "price": 199}]
-    },
-    "loveable_mail": {
-        "name": "Loveable On Mail",
-        "type": "std",
-        "desc": f"💌 **Loveable On Mail**\n\nWe will activate the subscription on your email for the specified duration.\n\n👇 Select duration and pricing:",
-        "plans": [{"id": "2m", "label": "⏱️ 2 Months", "price": 599}]
-    },
-    "surfshark": {
-        "name": "Surfshark VPN",
-        "type": "std",
-        "desc": f"🌍 **Surfshark VPN**\n\n{DESC_ID_PASS}",
-        "plans": [{"id": "1m", "label": "⏱️ 1 Month", "price": 69}]
-    },
-    "octohide": {
-        "name": "Octohide VPN (On Mail)",
-        "type": "std",
-        "desc": "🛡 **Octohide VPN**\n\nWe will activate the subscription on your email for the specified duration.\n\n**Requirements:** Email and Password of your Octohide account.\n\n👇 Select duration and pricing:",
-        "plans": [{"id": "3m", "label": "⏱️ 3 Months", "price": 99}]
-    }
+# --- 📂 SHORT DRAMA APPS DATA (Folder Content) ---
+DRAMA_APPS = {
+    "quicktv": {"name": "Quick TV", "price": 29},
+    "kukutv": {"name": "Kuku TV", "price": 29},
+    "dash": {"name": "Dash Reels", "price": 29}
 }
 
-# --- HELPER: KEYBOARDS ---
+# --- 🛒 MAIN SERVICES LIST (Exact from Screenshot) ---
+SERVICES = {
+    # Row 1
+    "spotify": {"name": "Spotify Premium", "type": "invite", "desc": DESC_INVITE, "price": 49},
+    "hotstar_sup": {"name": "Hotstar Super", "type": "otp", "desc": DESC_OTP, "price": 60},
+
+    # Row 2
+    "hotstar_prem": {"name": "Hotstar Premium Plan", "type": "otp", "desc": DESC_OTP, "price": 99},
+    "sonyliv": {"name": "SonyLIV (4K Plan)", "type": "otp", "desc": DESC_OTP, "price": 60},
+
+    # Row 3
+    "zee5": {"name": "Zee5 Premium (1080p)", "type": "otp", "desc": DESC_OTP, "price": 49},
+    "hoichoi": {"name": "Hoichoi Premium", "type": "otp", "desc": DESC_OTP, "price": 49},
+
+    # Row 4
+    "canva": {"name": "Canva Premium (EDU)", "type": "invite", "desc": DESC_INVITE, "price": 25},
+    "crunchy": {"name": "Crunchyroll Mega Fan", "type": "std", "desc": DESC_IDPASS, "price": 49},
+
+    # Row 5
+    "gemini_ai": {"name": "Gemini AI", "type": "invite", "desc": DESC_INVITE, "price": 35},
+    "coursera": {"name": "Coursera Premium", "type": "std", "desc": DESC_IDPASS, "price": 1299},
+
+    # Row 6
+    "apple_music": {"name": "Apple Music", "type": "std", "desc": DESC_IDPASS, "price": 399},
+    "linkedin": {"name": "LinkedIn Career", "type": "std", "desc": "Redeem Link / Login", "price": 299},
+
+    # Row 7
+    "capcut": {"name": "CapCut Pro", "type": "std", "desc": DESC_IDPASS, "price": 299},
+    "proton": {"name": "Proton VPN", "type": "std", "desc": DESC_IDPASS, "price": 299},
+
+    # Row 8
+    "prime": {"name": "Prime Video", "type": "std", "desc": DESC_IDPASS, "price": 49},
+    "yt_prem": {"name": "YouTube Premium", "type": "invite", "desc": DESC_INVITE, "price": 29},
+
+    # Row 9
+    "adobe": {"name": "Adobe Creative Cloud", "type": "invite", "desc": DESC_INVITE, "price": 499},
+    "ms365": {"name": "Microsoft 365", "type": "std", "desc": DESC_IDPASS, "price": 499},
+
+    # Row 10
+    "gemini_pro": {"name": "Gemini Pro — Full Account", "type": "std", "desc": DESC_IDPASS, "price": 99},
+    "google_one": {"name": "Google One (Family Invite)", "type": "invite", "desc": DESC_INVITE, "price": 49},
+
+    # Row 11
+    "times_prime": {"name": "Times Prime Code", "type": "std", "desc": "Activation Code", "price": 199},
+    "loveable": {"name": "Loveable On Mail", "type": "invite", "desc": DESC_INVITE, "price": 599},
+
+    # Row 12
+    "surfshark": {"name": "Surfshark VPN", "type": "std", "desc": DESC_IDPASS, "price": 69},
+    "octohide": {"name": "Octohide VPN (On Mail)", "type": "invite", "desc": DESC_INVITE, "price": 99},
+}
+
+# --- KEYBOARDS ---
 def get_start_keyboard():
-    # 'Short Drama' button hataya (removed)
     return InlineKeyboardMarkup([
-        [InlineKeyboardButton("🛒 Premium Store", callback_data="open_shop")],
+        [InlineKeyboardButton("🛒 Select a Service", callback_data="open_shop")],
+        [InlineKeyboardButton("🔗 Referral Link", callback_data="ref"), InlineKeyboardButton("🌑 Jarvis Coins", callback_data="coins")],
         [InlineKeyboardButton("📋 Terms of Service", callback_data="terms")],
         [InlineKeyboardButton("📞 Contact", url=f"tg://user?id={ADMIN_ID}"), InlineKeyboardButton("🆘 Help", callback_data="help")]
     ])
 
-def get_services_keyboard(category="main"):
-    buttons = []
-    drama_keys = ["quicktv", "kukutv", "dash"]
+def get_services_keyboard():
+    # 1. Sabse upar Drama Apps ka folder button
+    buttons = [[InlineKeyboardButton("🎬 Short Drama Apps 📂", callback_data="open_drama")]]
     
-    # Grid logic
-    grid = []
-    
-    if category == "main":
-        # Add Drama Button INSIDE Premium Store at the TOP
-        grid.append([InlineKeyboardButton("🎬 Short Drama Apps 📂", callback_data="open_drama")])
-        
-        # Then list other services
-        for key, data in SERVICES.items():
-            if key not in drama_keys:
-                buttons.append(InlineKeyboardButton(data["name"], callback_data=f"srv|{key}"))
-                
-    elif category == "drama":
-        # Only list Drama apps
-        for key in drama_keys:
-            data = SERVICES[key]
-            buttons.append(InlineKeyboardButton(data["name"], callback_data=f"srv|{key}"))
+    # 2. Baaki Services Grid mein (screenshot ke hisab se)
+    temp_row = []
+    for key, data in SERVICES.items():
+        temp_row.append(InlineKeyboardButton(data["name"], callback_data=f"srv|{key}"))
+        if len(temp_row) == 2:
+            buttons.append(temp_row)
+            temp_row = []
             
-    # Create 2-column grid for buttons
-    srv_rows = [buttons[i:i+2] for i in range(0, len(buttons), 2)]
-    grid.extend(srv_rows)
+    if temp_row:
+        buttons.append(temp_row)
 
-    # Back buttons
-    if category == "drama":
-        grid.append([InlineKeyboardButton("🔙 Back to Store", callback_data="open_shop")])
-    else:
-        grid.append([InlineKeyboardButton("🔙 Back to Main Menu", callback_data="main_menu")])
-        
-    return InlineKeyboardMarkup(grid)
+    buttons.append([InlineKeyboardButton("🔙 Back to Main Menu", callback_data="main_menu")])
+    return InlineKeyboardMarkup(buttons)
+
+def get_drama_keyboard():
+    btns = []
+    for key, data in DRAMA_APPS.items():
+        btns.append([InlineKeyboardButton(f"{data['name']} - ₹{data['price']}", callback_data=f"payshort|{key}")])
+    btns.append([InlineKeyboardButton("🔙 Back", callback_data="open_shop")])
+    return InlineKeyboardMarkup(btns)
 
 # --- BOT COMMANDS ---
 @app.on_message(filters.command("start"))
-async def start_command(client, message):
-    text = (
-        f"Hey, {message.from_user.first_name}\n\n"
-        "🌟 **Welcome to Silent Store Payment Bot!**\n"
-        "💳 **Securely make payments using UPI!**\n\n"
-        "👇 **Choose an option below:**"
+async def start(client, message):
+    await message.reply_photo(
+        START_IMAGE_URL, 
+        caption=f"Hey, **{message.from_user.first_name}**\n\n🌟 **Welcome to Jarvis Bazar!**\n\n👇 **Choose an option below:**", 
+        reply_markup=get_start_keyboard()
     )
-    await message.reply_photo(START_IMAGE_URL, caption=text, reply_markup=get_start_keyboard())
 
 # --- CALLBACKS ---
 @app.on_callback_query()
@@ -326,245 +140,188 @@ async def callbacks(client, callback: CallbackQuery):
     data = callback.data
     uid = callback.from_user.id
     
-    # 1. MAIN MENU
+    # Navigation
     if data == "main_menu":
-        text = f"Hey, {callback.from_user.first_name}\n\n🌟 **Welcome to Silent Store!**"
-        try: await callback.message.edit_media(InputMediaPhoto(START_IMAGE_URL, caption=text), reply_markup=get_start_keyboard())
-        except: await callback.message.delete(); await client.send_photo(uid, START_IMAGE_URL, caption=text, reply_markup=get_start_keyboard())
+        await callback.message.edit_media(InputMediaPhoto(START_IMAGE_URL, caption="🌟 **Welcome Back!**"), reply_markup=get_start_keyboard())
 
-    # 2. OPEN SHOPS (Premium Store)
     elif data == "open_shop":
-        text = "🛒 **Premium Store**\n\nSelect a category or service below:"
-        try: await callback.message.edit_caption(text, reply_markup=get_services_keyboard("main"))
-        except: await callback.message.delete(); await client.send_photo(uid, START_IMAGE_URL, caption=text, reply_markup=get_services_keyboard("main"))
+        await callback.message.edit_caption("🛒 **Select a Category or Service below...**", reply_markup=get_services_keyboard())
 
-    # 3. OPEN DRAMA FOLDER
     elif data == "open_drama":
-        text = "🎬 **Short Drama Apps**\n\nSelect an app:"
-        try: await callback.message.edit_caption(text, reply_markup=get_services_keyboard("drama"))
-        except: pass
+        await callback.message.edit_caption("📂 **Short Drama Apps**\n\nSelect an app:", reply_markup=get_drama_keyboard())
 
-    # 4. SHOW PLANS
+    # --- MAIN SERVICES ---
     elif data.startswith("srv|"):
         key = data.split("|")[1]
-        service = SERVICES[key]
+        srv = SERVICES[key]
         
-        # Check currency type
-        is_usd = service.get("currency") == "$"
+        text = f"**{srv['name']}**\n\n{srv['desc']}\n\n💰 Price: **₹{srv['price']}**"
         
-        text = f"**{service['name']}**\n\n{service['desc']}"
-        btns = []
-        for plan in service["plans"]:
-            price_tag = f"${plan['price']}" if is_usd else f"₹{plan['price']}"
-            btns.append([InlineKeyboardButton(f"{plan['label']} - {price_tag}", callback_data=f"meth|{key}|{plan['id']}")])
-        
-        # Smart Back Button
-        drama_keys = ["quicktv", "kukutv", "dash"]
-        back_cb = "open_drama" if key in drama_keys else "open_shop"
-        btns.append([InlineKeyboardButton("🔙 Back", callback_data=back_cb)])
-        
-        try: await callback.message.edit_caption(text, reply_markup=InlineKeyboardMarkup(btns))
-        except: pass
+        btns = InlineKeyboardMarkup([
+            [InlineKeyboardButton("💳 Buy Now", callback_data=f"pay|{key}")],
+            [InlineKeyboardButton("🔙 Back", callback_data="open_shop")]
+        ])
+        await callback.message.edit_caption(text, reply_markup=btns)
 
-    # 5. PAYMENT METHOD
-    elif data.startswith("meth|"):
-        _, key, plan_id = data.split("|")
-        service = SERVICES[key]
-        plan = next(p for p in service["plans"] if p["id"] == plan_id)
+    # --- PAYMENT LOGIC (Universal) ---
+    elif data.startswith("pay|") or data.startswith("payshort|"):
+        is_short = "payshort" in data
+        key = data.split("|")[1]
         
-        if service.get("currency") == "$":
-            inr_price = "N/A"
-            usd_price = plan['price']
-            inr_calc = round(usd_price * USD_RATE)
-            price_display = f"${usd_price} (approx ₹{inr_calc})"
+        if is_short:
+            name = DRAMA_APPS[key]["name"]
+            price = DRAMA_APPS[key]["price"]
+            type_ = "std" # Drama apps usually ID/Pass
         else:
-            inr_price = plan['price']
-            usd_price = round(inr_price / USD_RATE, 2)
-            price_display = f"₹{inr_price} / ${usd_price}"
+            name = SERVICES[key]["name"]
+            price = SERVICES[key]["price"]
+            type_ = SERVICES[key]["type"]
 
         text = (
-            f"💳 **Payment Selection**\n\n"
-            f"**Service:** {service['name']}\n"
-            f"**Plan:** {plan['label']}\n"
-            f"**Price:** {price_display}\n\n"
-            f"👇 **Select Payment Method:**"
+            f"💳 **Payment Request**\n\n"
+            f"🛒 **{name}**\n"
+            f"💰 **Amount:** ₹{price}\n"
+            f"👇 **UPI ID:** `{UPI_ID}`\n\n"
+            "Scan QR below. Pay via PhonePe/GPay."
         )
         
-        btns = InlineKeyboardMarkup([
-            [InlineKeyboardButton("🇮🇳 UPI (INR)", callback_data=f"pay|{key}|{plan_id}|UPI")],
-            [InlineKeyboardButton("💲 USDT (Crypto)", callback_data=f"pay|{key}|{plan_id}|USDT")],
-            [InlineKeyboardButton("🔙 Back", callback_data=f"srv|{key}")]
-        ])
-        try: await callback.message.edit_caption(text, reply_markup=btns)
-        except: await callback.message.edit_media(InputMediaPhoto(START_IMAGE_URL, caption=text), reply_markup=btns)
-
-    # 6. SHOW QR
-    elif data.startswith("pay|"):
-        _, key, plan_id, method = data.split("|")
-        service = SERVICES[key]
-        plan = next(p for p in service["plans"] if p["id"] == plan_id)
+        # State save logic
+        USER_STATE[uid] = {"step": ST_PHOTO, "key": key, "is_short": is_short, "price": price}
         
-        if service.get("currency") == "$":
-            amt_usd = plan['price']
-            amt_inr = round(amt_usd * USD_RATE)
-        else:
-            amt_inr = plan['price']
-            amt_usd = round(amt_inr / USD_RATE, 2)
-
-        if method == "UPI":
-            text = (
-                f"💳 **Payment Request (UPI)**\n━━━━━━━━━━━━━━\n"
-                f"🛒 **Item:** {service['name']}\n💰 **Pay Amount:** ₹{amt_inr}\n━━━━━━━━━━━━━━\n"
-                f"👇 **UPI ID:**\n`{UPI_ID}`\n\nScan QR or Copy UPI ID."
-            )
-            media = InputMediaPhoto(QR_IMAGE_URL, caption=text)
-        else:
-            text = (
-                f"💲 **Payment Request (USDT)**\n━━━━━━━━━━━━━━\n"
-                f"🛒 **Item:** {service['name']}\n💰 **Pay Amount:** ${amt_usd}\n━━━━━━━━━━━━━━\n"
-                f"👇 **Wallet (TRC20):**\n`{USDT_ADDRESS}`"
-            )
-            media = InputMediaPhoto(START_IMAGE_URL, caption=text)
-            
         btns = InlineKeyboardMarkup([
-            [InlineKeyboardButton("📤 Submit Proof", callback_data=f"proof|{key}|{plan_id}|{method}")],
-            [InlineKeyboardButton("🔙 Back", callback_data=f"meth|{key}|{plan_id}")]
+            [InlineKeyboardButton("✅ I have Paid (Submit Proof)", callback_data="ask_proof")],
+            [InlineKeyboardButton("🔙 Back", callback_data="open_shop")]
         ])
-        try: await callback.message.edit_media(media, reply_markup=btns)
-        except: await callback.message.delete(); await callback.message.reply_photo(photo=(QR_IMAGE_URL if method=="UPI" else START_IMAGE_URL), caption=text, reply_markup=btns)
+        await callback.message.edit_media(InputMediaPhoto(QR_IMAGE_URL, caption=text), reply_markup=btns)
 
-    # 7. ASK PROOF
-    elif data.startswith("proof|"):
-        _, key, plan_id, method = data.split("|")
-        USER_STATE[uid] = {"step": ST_PHOTO, "key": key, "plan_id": plan_id, "method": method}
-        text = "📸 **Upload Proof**\n\nPlease send the **Screenshot** of payment."
-        try: await callback.message.edit_caption(text, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Cancel", callback_data="cancel")]]))
-        except: await callback.message.delete(); await callback.message.reply_text(text, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Cancel", callback_data="cancel")]]))
-
-    # 8. TERMS & HELP
-    elif data == "terms":
-        text = "📋 **POLICIES**\n\n• **Refund:** If not delivered in 48hrs.\n• **No Refund:** After delivery.\n• **Support:** @SilentStoreSupportBot"
-        btns = InlineKeyboardMarkup([[InlineKeyboardButton("🔙 Back", callback_data="main_menu")]])
-        try: await callback.message.edit_caption(text, reply_markup=btns)
-        except: pass
+    elif data == "ask_proof":
+        await callback.message.edit_caption("📸 **Upload Payment Screenshot**\n\nPlease send the screenshot now.", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Cancel", callback_data="cancel")]]))
 
     elif data == "cancel":
         if uid in USER_STATE: del USER_STATE[uid]
         await callback.message.delete()
-        await client.send_photo(uid, START_IMAGE_URL, caption="👋 **Welcome Back!**", reply_markup=get_start_keyboard())
+        await client.send_message(uid, "❌ Cancelled.", reply_markup=get_start_keyboard())
 
-    # --- ADMIN ACTIONS ---
-    elif data.startswith("appr_std|"):
+    # --- ADMIN BUTTONS ---
+    elif data.startswith("adm_"):
+        action = data.split("|")[0]
         target_uid = int(data.split("|")[1])
-        USER_STATE[ADMIN_ID] = {"step": ST_ADMIN_TXT, "target": target_uid}
-        await callback.message.edit_caption("✍️ **Standard Order**\nEnter ID/Password/Code to send to user:")
 
-    elif data.startswith("appr_otp|"):
-        target_uid = int(data.split("|")[1])
-        try:
-            await client.send_message(target_uid, "🔔 **Admin Accepted Payment!**\n\nPlease send your **Mobile Number** to proceed.")
-            USER_STATE[target_uid] = {"step": ST_WAIT_NUM} 
-            await callback.message.edit_caption("⏳ **Waiting for User Number...**")
-        except:
-            await callback.message.edit_caption("❌ Failed to contact user.")
+        if action == "adm_inv": # Invite Sent
+            await client.send_message(target_uid, "✅ **Invite Sent!** Check your Email.")
+            await callback.edit_message_caption("✅ **Order Closed (Invite Sent).**")
 
-    elif data.startswith("req_otp|"):
-        target_uid = int(data.split("|")[1])
-        try:
-            await client.send_message(target_uid, "🔔 **OTP Requested!**\n\nPlease send the **OTP** received on your mobile.")
+        elif action == "adm_std": # Ask Admin to type ID/Pass
+            USER_STATE[ADMIN_ID] = {"step": ST_ADMIN_TXT, "target": target_uid}
+            await callback.edit_message_caption("✍️ **Enter ID/Pass to send:**")
+
+        elif action == "adm_otp": # Ask User for Number
+            await client.send_message(target_uid, "✅ **Payment Approved!**\n\nPlease send your **Mobile Number**.")
+            USER_STATE[target_uid] = {"step": ST_WAIT_NUM}
+            await callback.edit_message_caption("⏳ **Waiting for User Number...**")
+
+        elif action == "adm_reqotp": # Ask User for OTP
+            await client.send_message(target_uid, "🔔 **OTP Requested!**\n\nPlease send the **OTP**.")
             USER_STATE[target_uid] = {"step": ST_WAIT_OTP}
-            await callback.message.edit_caption("⏳ **Waiting for User OTP...**")
-        except:
-             await callback.message.edit_caption("❌ Failed.")
+            await callback.edit_message_caption("⏳ **Waiting for OTP...**")
 
-    elif data.startswith("conf_suc|"):
-        target_uid = int(data.split("|")[1])
-        try:
-            await client.send_message(target_uid, "✅ **Order Successful!**\n\nLogin Complete. Enjoy your service! 🎉")
-            await callback.message.edit_caption("✅ **Order Closed (Success).**")
-        except:
-            await callback.message.edit_caption("❌ Failed.")
+        elif action == "adm_suc": # Confirm Success
+            await client.send_message(target_uid, "✅ **Login Successful!** Enjoy.")
+            await callback.edit_message_caption("✅ **Order Closed.**")
 
-    elif data.startswith("rej|"):
-        target_uid = int(data.split("|")[1])
-        try: await client.send_message(target_uid, "❌ **Payment Rejected.**\nContact support if this is a mistake.")
-        except: pass
-        await callback.message.edit_caption("❌ **Order Rejected.**")
+        elif action == "adm_rej": # Reject
+            await client.send_message(target_uid, "❌ **Payment Rejected.**")
+            await callback.edit_message_caption("❌ **Rejected.**")
 
-# --- MESSAGES HANDLER ---
+# --- MESSAGE HANDLER ---
 @app.on_message(filters.photo | filters.text)
 async def handle_msg(client, message):
     uid = message.from_user.id
-    
-    # ADMIN
-    if uid == ADMIN_ID and uid in USER_STATE:
-        st = USER_STATE[uid]
-        if st["step"] == ST_ADMIN_TXT:
-            target = st["target"]
-            try:
-                await client.send_message(target, f"✅ **Order Delivered!**\n\n`{message.text}`\n\nThanks for shopping!")
-                await message.reply("✅ **Sent to User!**")
-            except: await message.reply("⚠️ Error sending to user.")
-            del USER_STATE[ADMIN_ID]
-            return
 
-    # USER
+    # ADMIN INPUT
+    if uid == ADMIN_ID and uid in USER_STATE and USER_STATE[uid]["step"] == ST_ADMIN_TXT:
+        target = USER_STATE[uid]["target"]
+        await client.send_message(target, f"✅ **Order Details:**\n\n`{message.text}`")
+        await message.reply("✅ Sent.")
+        del USER_STATE[ADMIN_ID]
+        return
+
+    # USER INPUT
     if uid not in USER_STATE: return
     state = USER_STATE[uid]
     step = state["step"]
 
+    # 1. Screenshot
     if step == ST_PHOTO:
         if not message.photo: return
-        state["pid_proof"] = message.photo.file_id
+        state["proof"] = message.photo.file_id
         state["step"] = ST_UTR
-        await message.reply("🔢 **Received!** Now enter **UTR / Transaction Hash**:")
+        await message.reply("📝 **Screenshot Received.**\nEnter **UTR / Transaction ID**:")
 
+    # 2. UTR -> Process
     elif step == ST_UTR:
         if not message.text: return
+        state["utr"] = message.text
         
-        srv_key = state["key"]
-        srv = SERVICES[srv_key]
-        plan = next(p for p in srv["plans"] if p["id"] == state["plan_id"])
-        
-        if srv.get("type") == "otp":
-            btn_cb = f"appr_otp|{uid}"
-            btn_txt = "✅ Approve (Ask Number)"
+        # Determine Service Type
+        if state["is_short"]:
+            srv_type = "std"
+            name = DRAMA_APPS[state["key"]]["name"]
         else:
-            btn_cb = f"appr_std|{uid}"
-            btn_txt = "✅ Approve (Send Creds)"
+            srv_type = SERVICES[state["key"]]["type"]
+            name = SERVICES[state["key"]]["name"]
 
-        cap = (
-            f"🔔 **NEW ORDER**\n"
-            f"👤: {message.from_user.mention} (`{uid}`)\n"
-            f"🛒: {srv['name']} - {plan['label']}\n"
-            f"💰: {plan['price']}\n"
-            f"🔢: `{message.text}`"
-        )
-        
-        btns = InlineKeyboardMarkup([
-            [InlineKeyboardButton(btn_txt, callback_data=btn_cb)],
-            [InlineKeyboardButton("❌ Reject", callback_data=f"rej|{uid}")]
-        ])
-        
-        try:
-            await client.send_photo(ADMIN_ID, state["pid_proof"], caption=cap, reply_markup=btns)
-            await message.reply("✅ **Proof Sent!** Please wait for Admin approval.")
-        except: await message.reply("⚠️ Error sending to Admin.")
-        
-        if srv.get("type") == "std": del USER_STATE[uid]
+        # If Invite -> Ask Email
+        if srv_type == "invite":
+            state["step"] = ST_WAIT_EMAIL
+            await message.reply("📧 **Payment Verified!**\nEnter your **Email Address** for invite:")
+        else:
+            await send_to_admin(client, uid, state, name, srv_type)
+            await message.reply("✅ **Sent to Admin!** Wait for approval.")
+            if srv_type == "std": del USER_STATE[uid]
 
-    elif step == ST_WAIT_NUM:
-        txt = message.text
-        await client.send_message(ADMIN_ID, f"📱 **User Number:** `{txt}`\n👤: {message.from_user.mention}", 
-                                  reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("✅ Request OTP", callback_data=f"req_otp|{uid}")]]))
-        await message.reply("✅ **Sent to Admin.** Waiting for them to request OTP...")
-
-    elif step == ST_WAIT_OTP:
-        txt = message.text
-        await client.send_message(ADMIN_ID, f"🔑 **User OTP:** `{txt}`\n👤: {message.from_user.mention}",
-                                  reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("✅ Confirm Success", callback_data=f"conf_suc|{uid}")]]))
-        await message.reply("✅ **OTP Sent!** verifying...")
+    # 3. Email
+    elif step == ST_WAIT_EMAIL:
+        state["email"] = message.text
+        name = SERVICES[state["key"]]["name"]
+        await send_to_admin(client, uid, state, name, "invite")
+        await message.reply("✅ **Details Sent!** Admin will email you.")
         del USER_STATE[uid]
 
-print("Bot deployed...")
+    # 4. Number (OTP)
+    elif step == ST_WAIT_NUM:
+        await client.send_message(ADMIN_ID, f"📱 **Num:** `{message.text}`\nUser: {uid}", 
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Request OTP", callback_data=f"adm_reqotp|{uid}")]]))
+        await message.reply("✅ Sent to Admin.")
+
+    # 5. OTP Code
+    elif step == ST_WAIT_OTP:
+        await client.send_message(ADMIN_ID, f"🔑 **OTP:** `{message.text}`\nUser: {uid}", 
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Confirm Success", callback_data=f"adm_suc|{uid}")]]))
+        await message.reply("✅ Sent.")
+        del USER_STATE[uid]
+
+async def send_to_admin(client, uid, state, name, type_):
+    caption = (
+        f"🚨 **NEW ORDER**\n"
+        f"🛒: {name}\n"
+        f"💰: ₹{state['price']}\n"
+        f"🧾 UTR: `{state['utr']}`\n"
+        f"👤: `{uid}`"
+    )
+    
+    btns = []
+    if type_ == "invite":
+        caption += f"\n📧 Email: `{state['email']}`"
+        btns.append([InlineKeyboardButton("✅ Invite Sent", callback_data=f"adm_inv|{uid}")])
+    elif type_ == "otp":
+        btns.append([InlineKeyboardButton("✅ Approve (Ask Num)", callback_data=f"adm_otp|{uid}")])
+    else:
+        btns.append([InlineKeyboardButton("✅ Approve (Send Creds)", callback_data=f"adm_std|{uid}")])
+        
+    btns.append([InlineKeyboardButton("❌ Reject", callback_data=f"adm_rej|{uid}")])
+    
+    await client.send_photo(ADMIN_ID, state["proof"], caption=caption, reply_markup=InlineKeyboardMarkup(btns))
+
+print("Bot deployed with EXACT Screenshot services...")
 app.run()
