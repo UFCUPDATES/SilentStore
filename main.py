@@ -38,12 +38,11 @@ DESC_JIO = (
 )
 
 # --- PRODUCTS DATA ---
-# 'type': 'otp' (For Mobile/OTP flow) or 'std' (For ID/Pass flow)
 SERVICES = {
     "spotify": {
         "name": "Spotify Premium",
         "type": "std",
-        "currency": "$", # Special flag for Dollar only
+        "currency": "$",
         "desc": (
             "📱 **Spotify Premium Plans**\n"
             "🎵 Ad-Free • High Audio • Offline\n\n"
@@ -71,7 +70,7 @@ SERVICES = {
     },
     "hotstar_prem": {
         "name": "Hotstar Premium",
-        "type": "otp", # Assuming OTP login for single device too
+        "type": "otp",
         "desc": "🎬 **Hotstar Premium**\n• 4K UHD • Ad-free • Mobile/TV/Laptop",
         "plans": [
             {"id": "1m", "label": "💎 1 Month", "price": 79},
@@ -214,26 +213,45 @@ SERVICES = {
 
 # --- HELPER: KEYBOARDS ---
 def get_start_keyboard():
+    # 'Short Drama' button hataya (removed)
     return InlineKeyboardMarkup([
         [InlineKeyboardButton("🛒 Premium Store", callback_data="open_shop")],
-        [InlineKeyboardButton("🎬 Short Drama Apps", callback_data="open_drama")],
         [InlineKeyboardButton("📋 Terms of Service", callback_data="terms")],
         [InlineKeyboardButton("📞 Contact", url=f"tg://user?id={ADMIN_ID}"), InlineKeyboardButton("🆘 Help", callback_data="help")]
     ])
 
 def get_services_keyboard(category="main"):
     buttons = []
-    # Filter for Drama vs Main
     drama_keys = ["quicktv", "kukutv", "dash"]
     
-    for key, data in SERVICES.items():
-        if category == "drama" and key in drama_keys:
-            buttons.append(InlineKeyboardButton(data["name"], callback_data=f"srv|{key}"))
-        elif category == "main" and key not in drama_keys:
+    # Grid logic
+    grid = []
+    
+    if category == "main":
+        # Add Drama Button INSIDE Premium Store at the TOP
+        grid.append([InlineKeyboardButton("🎬 Short Drama Apps 📂", callback_data="open_drama")])
+        
+        # Then list other services
+        for key, data in SERVICES.items():
+            if key not in drama_keys:
+                buttons.append(InlineKeyboardButton(data["name"], callback_data=f"srv|{key}"))
+                
+    elif category == "drama":
+        # Only list Drama apps
+        for key in drama_keys:
+            data = SERVICES[key]
             buttons.append(InlineKeyboardButton(data["name"], callback_data=f"srv|{key}"))
             
-    grid = [buttons[i:i+2] for i in range(0, len(buttons), 2)]
-    grid.append([InlineKeyboardButton("🔙 Back to Main Menu", callback_data="main_menu")])
+    # Create 2-column grid for buttons
+    srv_rows = [buttons[i:i+2] for i in range(0, len(buttons), 2)]
+    grid.extend(srv_rows)
+
+    # Back buttons
+    if category == "drama":
+        grid.append([InlineKeyboardButton("🔙 Back to Store", callback_data="open_shop")])
+    else:
+        grid.append([InlineKeyboardButton("🔙 Back to Main Menu", callback_data="main_menu")])
+        
     return InlineKeyboardMarkup(grid)
 
 # --- BOT COMMANDS ---
@@ -259,18 +277,19 @@ async def callbacks(client, callback: CallbackQuery):
         try: await callback.message.edit_media(InputMediaPhoto(START_IMAGE_URL, caption=text), reply_markup=get_start_keyboard())
         except: await callback.message.delete(); await client.send_photo(uid, START_IMAGE_URL, caption=text, reply_markup=get_start_keyboard())
 
-    # 2. OPEN SHOPS
+    # 2. OPEN SHOPS (Premium Store)
     elif data == "open_shop":
-        text = "🛒 **Select a Service**"
+        text = "🛒 **Premium Store**\n\nSelect a category or service below:"
         try: await callback.message.edit_caption(text, reply_markup=get_services_keyboard("main"))
         except: await callback.message.delete(); await client.send_photo(uid, START_IMAGE_URL, caption=text, reply_markup=get_services_keyboard("main"))
 
+    # 3. OPEN DRAMA FOLDER
     elif data == "open_drama":
-        text = "🎬 **Short Drama Apps**"
+        text = "🎬 **Short Drama Apps**\n\nSelect an app:"
         try: await callback.message.edit_caption(text, reply_markup=get_services_keyboard("drama"))
         except: pass
 
-    # 3. SHOW PLANS
+    # 4. SHOW PLANS
     elif data.startswith("srv|"):
         key = data.split("|")[1]
         service = SERVICES[key]
@@ -284,23 +303,24 @@ async def callbacks(client, callback: CallbackQuery):
             price_tag = f"${plan['price']}" if is_usd else f"₹{plan['price']}"
             btns.append([InlineKeyboardButton(f"{plan['label']} - {price_tag}", callback_data=f"meth|{key}|{plan['id']}")])
         
-        btns.append([InlineKeyboardButton("🔙 Back", callback_data="open_shop")])
+        # Smart Back Button
+        drama_keys = ["quicktv", "kukutv", "dash"]
+        back_cb = "open_drama" if key in drama_keys else "open_shop"
+        btns.append([InlineKeyboardButton("🔙 Back", callback_data=back_cb)])
+        
         try: await callback.message.edit_caption(text, reply_markup=InlineKeyboardMarkup(btns))
         except: pass
 
-    # 4. PAYMENT METHOD
+    # 5. PAYMENT METHOD
     elif data.startswith("meth|"):
         _, key, plan_id = data.split("|")
         service = SERVICES[key]
         plan = next(p for p in service["plans"] if p["id"] == plan_id)
         
-        # Currency Logic
         if service.get("currency") == "$":
-            inr_price = "N/A" # Spotify logic: only USD shown mostly, but payment needs amount.
-            # Assuming user pays equivalent INR or USDT. 
-            # Let's fix calculation for display:
+            inr_price = "N/A"
             usd_price = plan['price']
-            inr_calc = round(usd_price * USD_RATE) # Calculate INR for UPI users
+            inr_calc = round(usd_price * USD_RATE)
             price_display = f"${usd_price} (approx ₹{inr_calc})"
         else:
             inr_price = plan['price']
@@ -323,13 +343,12 @@ async def callbacks(client, callback: CallbackQuery):
         try: await callback.message.edit_caption(text, reply_markup=btns)
         except: await callback.message.edit_media(InputMediaPhoto(START_IMAGE_URL, caption=text), reply_markup=btns)
 
-    # 5. SHOW QR
+    # 6. SHOW QR
     elif data.startswith("pay|"):
         _, key, plan_id, method = data.split("|")
         service = SERVICES[key]
         plan = next(p for p in service["plans"] if p["id"] == plan_id)
         
-        # Calculate final amount
         if service.get("currency") == "$":
             amt_usd = plan['price']
             amt_inr = round(amt_usd * USD_RATE)
@@ -359,7 +378,7 @@ async def callbacks(client, callback: CallbackQuery):
         try: await callback.message.edit_media(media, reply_markup=btns)
         except: await callback.message.delete(); await callback.message.reply_photo(photo=(QR_IMAGE_URL if method=="UPI" else START_IMAGE_URL), caption=text, reply_markup=btns)
 
-    # 6. ASK PROOF
+    # 7. ASK PROOF
     elif data.startswith("proof|"):
         _, key, plan_id, method = data.split("|")
         USER_STATE[uid] = {"step": ST_PHOTO, "key": key, "plan_id": plan_id, "method": method}
@@ -367,7 +386,7 @@ async def callbacks(client, callback: CallbackQuery):
         try: await callback.message.edit_caption(text, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Cancel", callback_data="cancel")]]))
         except: await callback.message.delete(); await callback.message.reply_text(text, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Cancel", callback_data="cancel")]]))
 
-    # 7. TERMS & HELP
+    # 8. TERMS & HELP
     elif data == "terms":
         text = "📋 **POLICIES**\n\n• **Refund:** If not delivered in 48hrs.\n• **No Refund:** After delivery.\n• **Support:** @SilentStoreSupportBot"
         btns = InlineKeyboardMarkup([[InlineKeyboardButton("🔙 Back", callback_data="main_menu")]])
@@ -379,36 +398,30 @@ async def callbacks(client, callback: CallbackQuery):
         await callback.message.delete()
         await client.send_photo(uid, START_IMAGE_URL, caption="👋 **Welcome Back!**", reply_markup=get_start_keyboard())
 
-    # --- ADMIN ACTIONS (The Advanced Logic) ---
-    
-    # A. STANDARD APPROVAL (Login/Pass)
+    # --- ADMIN ACTIONS ---
     elif data.startswith("appr_std|"):
         target_uid = int(data.split("|")[1])
         USER_STATE[ADMIN_ID] = {"step": ST_ADMIN_TXT, "target": target_uid}
         await callback.message.edit_caption("✍️ **Standard Order**\nEnter ID/Password/Code to send to user:")
 
-    # B. OTP FLOW START (Ask Number)
     elif data.startswith("appr_otp|"):
         target_uid = int(data.split("|")[1])
-        # Send message to user
         try:
             await client.send_message(target_uid, "🔔 **Admin Accepted Payment!**\n\nPlease send your **Mobile Number** to proceed.")
-            USER_STATE[target_uid] = {"step": ST_WAIT_NUM} # User is now waiting to send number
+            USER_STATE[target_uid] = {"step": ST_WAIT_NUM} 
             await callback.message.edit_caption("⏳ **Waiting for User Number...**")
         except:
             await callback.message.edit_caption("❌ Failed to contact user.")
 
-    # C. REQUEST OTP (After getting number)
     elif data.startswith("req_otp|"):
         target_uid = int(data.split("|")[1])
         try:
             await client.send_message(target_uid, "🔔 **OTP Requested!**\n\nPlease send the **OTP** received on your mobile.")
-            USER_STATE[target_uid] = {"step": ST_WAIT_OTP} # User is now waiting to send OTP
+            USER_STATE[target_uid] = {"step": ST_WAIT_OTP}
             await callback.message.edit_caption("⏳ **Waiting for User OTP...**")
         except:
              await callback.message.edit_caption("❌ Failed.")
 
-    # D. CONFIRM SUCCESS (Final Step)
     elif data.startswith("conf_suc|"):
         target_uid = int(data.split("|")[1])
         try:
@@ -417,7 +430,6 @@ async def callbacks(client, callback: CallbackQuery):
         except:
             await callback.message.edit_caption("❌ Failed.")
 
-    # E. REJECT
     elif data.startswith("rej|"):
         target_uid = int(data.split("|")[1])
         try: await client.send_message(target_uid, "❌ **Payment Rejected.**\nContact support if this is a mistake.")
@@ -429,7 +441,7 @@ async def callbacks(client, callback: CallbackQuery):
 async def handle_msg(client, message):
     uid = message.from_user.id
     
-    # 1. ADMIN TYPING CREDENTIALS
+    # ADMIN
     if uid == ADMIN_ID and uid in USER_STATE:
         st = USER_STATE[uid]
         if st["step"] == ST_ADMIN_TXT:
@@ -441,19 +453,17 @@ async def handle_msg(client, message):
             del USER_STATE[ADMIN_ID]
             return
 
-    # 2. USER MESSAGES
+    # USER
     if uid not in USER_STATE: return
     state = USER_STATE[uid]
     step = state["step"]
 
-    # STEP: PHOTO UPLOAD
     if step == ST_PHOTO:
         if not message.photo: return
         state["pid_proof"] = message.photo.file_id
         state["step"] = ST_UTR
         await message.reply("🔢 **Received!** Now enter **UTR / Transaction Hash**:")
 
-    # STEP: UTR ENTERED (Send to Admin)
     elif step == ST_UTR:
         if not message.text: return
         
@@ -461,13 +471,10 @@ async def handle_msg(client, message):
         srv = SERVICES[srv_key]
         plan = next(p for p in srv["plans"] if p["id"] == state["plan_id"])
         
-        # Decide Button Type based on Service Type
         if srv.get("type") == "otp":
-            # OTP Flow Buttons
             btn_cb = f"appr_otp|{uid}"
             btn_txt = "✅ Approve (Ask Number)"
         else:
-            # Standard Flow Buttons
             btn_cb = f"appr_std|{uid}"
             btn_txt = "✅ Approve (Send Creds)"
 
@@ -489,25 +496,20 @@ async def handle_msg(client, message):
             await message.reply("✅ **Proof Sent!** Please wait for Admin approval.")
         except: await message.reply("⚠️ Error sending to Admin.")
         
-        # Don't delete state yet if OTP flow might happen, but here we clear to wait for admin trigger
-        if srv.get("type") == "std":
-            del USER_STATE[uid]
-        # For OTP flow, we effectively clear "upload" state, logic resumes when admin clicks button
+        if srv.get("type") == "std": del USER_STATE[uid]
 
-    # STEP: USER SENDS NUMBER (OTP Flow)
     elif step == ST_WAIT_NUM:
         txt = message.text
         await client.send_message(ADMIN_ID, f"📱 **User Number:** `{txt}`\n👤: {message.from_user.mention}", 
                                   reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("✅ Request OTP", callback_data=f"req_otp|{uid}")]]))
         await message.reply("✅ **Sent to Admin.** Waiting for them to request OTP...")
 
-    # STEP: USER SENDS OTP (OTP Flow)
     elif step == ST_WAIT_OTP:
         txt = message.text
         await client.send_message(ADMIN_ID, f"🔑 **User OTP:** `{txt}`\n👤: {message.from_user.mention}",
                                   reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("✅ Confirm Success", callback_data=f"conf_suc|{uid}")]]))
         await message.reply("✅ **OTP Sent!** verifying...")
-        del USER_STATE[uid] # Done from user side logic
+        del USER_STATE[uid]
 
 print("Bot deployed...")
 app.run()
