@@ -10,7 +10,7 @@
     "shop"
   ],
   "repository": "https://github.com/your-github-username/your-repo-name",
-  "stack": "container",
+  "stack": "heroku-24",
   "buildpacks": [
     {
       "url": "heroku/python"
