@@ -1,5 +1,5 @@
 from pyrogram import Client, filters
-from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
+from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery, InputMediaPhoto
 
 # --- CONFIGURATION (Enter Your Details Here) ---
 API_ID = 25609334           
@@ -12,7 +12,7 @@ UPI_ID = "the.luckyxrajakumar@fam"     # Your UPI ID
 # 🔥 QR CODE IMAGE LINK 🔥
 QR_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg" 
 
-# 🔥 WELCOME IMAGE LINK 🔥
+# 🔥 WELCOME IMAGE LINK (Banner) 🔥
 START_IMAGE_URL = "https://files.catbox.moe/8ietvv.jpg" 
 
 # 💲 USDT WALLET 💲
@@ -80,7 +80,7 @@ SHOP_DATA = {
     }
 }
 
-# --- START COMMAND ---
+# --- START COMMAND (Banner Photo) ---
 @app.on_message(filters.command("start"))
 async def start(client, message):
     if message.from_user.id in USER_STATE: del USER_STATE[message.from_user.id]
@@ -106,7 +106,7 @@ async def handle_cb(client, callback: CallbackQuery):
     data = callback.data
     uid = callback.from_user.id
 
-    # 1. Show Products
+    # 1. Show Products (EDIT CAPTION - NO DELETE)
     if data.startswith("cat_"):
         key = data.replace("cat_", "")
         cat = SHOP_DATA.get(key)
@@ -115,14 +115,22 @@ async def handle_cb(client, callback: CallbackQuery):
             usd_price = round(item['price'] / USD_RATE, 2)
             cb_data = f"pay_select|{key}|{item['id']}"
             btns.append([InlineKeyboardButton(f"{item['name']} - ₹{item['price']} (${usd_price})", callback_data=cb_data)])
+        
         btns.append([InlineKeyboardButton("🔙 Back", callback_data="main_menu")])
         
-        try: await callback.message.edit_text(f"📂 **{cat['title']}**", reply_markup=InlineKeyboardMarkup(btns))
-        except: 
-            await callback.message.delete()
-            await callback.message.reply_text(f"📂 **{cat['title']}**", reply_markup=InlineKeyboardMarkup(btns))
+        # Agar current message Photo hai toh Caption edit karo (Smooth)
+        # Agar Text hai toh Delete karke Photo bhejo
+        try:
+            await callback.message.edit_caption(f"📂 **{cat['title']}**", reply_markup=InlineKeyboardMarkup(btns))
+        except:
+            # Agar purana message Banner nahi tha (e.g. QR code), toh wapis Banner lagao
+            try:
+                await callback.message.edit_media(InputMediaPhoto(START_IMAGE_URL, caption=f"📂 **{cat['title']}**"), reply_markup=InlineKeyboardMarkup(btns))
+            except:
+                await callback.message.delete()
+                await client.send_photo(uid, START_IMAGE_URL, caption=f"📂 **{cat['title']}**", reply_markup=InlineKeyboardMarkup(btns))
 
-    # 2. SELECT PAYMENT METHOD
+    # 2. SELECT PAYMENT METHOD (EDIT CAPTION - NO DELETE)
     elif data.startswith("pay_select|"):
         _, key, item_id = data.split("|")
         item = next((i for i in SHOP_DATA[key]["items"] if i["id"] == item_id), None)
@@ -140,12 +148,17 @@ async def handle_cb(client, callback: CallbackQuery):
             [InlineKeyboardButton("🔙 Back", callback_data=f"cat_{key}")]
         ])
         
-        try: await callback.message.edit_text(text, reply_markup=btns)
-        except: 
-            await callback.message.delete()
-            await callback.message.reply_text(text, reply_markup=btns)
+        try:
+            # Wapis Banner lagane ki koshish (agar QR code tha)
+            await callback.message.edit_media(InputMediaPhoto(START_IMAGE_URL, caption=text), reply_markup=InlineKeyboardMarkup(btns))
+        except:
+            # Agar already banner tha toh sirf caption badlo
+            try: await callback.message.edit_caption(text, reply_markup=InlineKeyboardMarkup(btns))
+            except: 
+                await callback.message.delete()
+                await client.send_photo(uid, START_IMAGE_URL, caption=text, reply_markup=InlineKeyboardMarkup(btns))
 
-    # 3. SHOW UPI / USDT DETAILS
+    # 3. SHOW UPI (SWAP TO QR) OR USDT (KEEP BANNER)
     elif data.startswith("method_upi|") or data.startswith("method_usdt|"):
         is_upi = data.startswith("method_upi")
         _, key, item_id = data.split("|")
@@ -159,6 +172,8 @@ async def handle_cb(client, callback: CallbackQuery):
                 f"🛒 **Item:** {item['name']}\n💰 **Amount:** ₹{item['price']}\n━━━━━━━━━━━━━━\n"
                 f"👇 **UPI ID:**\n`{UPI_ID}`"
             )
+            # Swap Banner with QR Image (Smooth)
+            media = InputMediaPhoto(QR_IMAGE_URL, caption=text)
         else:
             usd_price = round(item['price'] / USD_RATE, 2)
             text = (
@@ -166,38 +181,43 @@ async def handle_cb(client, callback: CallbackQuery):
                 f"🛒 **Item:** {item['name']}\n💰 **Amount:** ${usd_price}\n━━━━━━━━━━━━━━\n"
                 f"👇 **Wallet (TRC20):**\n`{USDT_ADDRESS}`"
             )
+            # Keep Banner for USDT
+            media = InputMediaPhoto(START_IMAGE_URL, caption=text)
             
         btns = InlineKeyboardMarkup([
             [InlineKeyboardButton("📤 Submit Proof", callback_data=f"ask|{key}|{item_id}|{method_name}")],
             [InlineKeyboardButton("🔙 Back", callback_data=f"pay_select|{key}|{item_id}")]
         ])
         
-        await callback.message.delete()
-        if is_upi:
-            await callback.message.reply_photo(photo=QR_IMAGE_URL, caption=text, reply_markup=btns)
-        else:
-            await callback.message.reply_text(text, reply_markup=btns)
+        try:
+            await callback.message.edit_media(media, reply_markup=btns)
+        except:
+            await callback.message.delete()
+            await callback.message.reply_photo(photo=(QR_IMAGE_URL if is_upi else START_IMAGE_URL), caption=text, reply_markup=btns)
 
-    # 4. ASK PROOF
+    # 4. ASK PROOF (KEEP PHOTO)
     elif data.startswith("ask|"):
         parts = data.split("|")
         USER_STATE[uid] = {"step": "photo", "cat": parts[1], "id": parts[2], "method": parts[3]}
-        await callback.message.delete()
-        await callback.message.reply_text(
-            f"📸 **Upload Proof ({parts[3]})**\n\nUpload Screenshot/Transaction Hash.", 
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Cancel", callback_data="cancel")]])
-        )
+        
+        msg_text = "Transaction Hash" if parts[3] == "USDT" else "UTR Number"
+        text = f"📸 **Upload Proof ({parts[3]})**\n\nUpload Screenshot containing **{msg_text}**."
+        
+        # Keep the previous image (QR or Banner) and just update text
+        try: await callback.message.edit_caption(text, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Cancel", callback_data="cancel")]]))
+        except: 
+             await callback.message.delete()
+             await callback.message.reply_text(text, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Cancel", callback_data="cancel")]]))
 
     # 5. REPORT ISSUE
     elif data == "report_issue":
         USER_STATE[uid] = {"step": "waiting_report"}
-        await callback.message.delete()
-        await callback.message.reply_text(
-            "📝 **Report an Issue**\n\nSend a Message or Screenshot of your problem.",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="main_menu")]])
-        )
+        text = "📝 **Report an Issue**\n\nSend a Message or Screenshot of your problem."
+        # Keep Banner
+        try: await callback.message.edit_caption(text, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="main_menu")]]))
+        except: await callback.message.edit_text(text, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="main_menu")]]))
 
-    # 6. ADMIN ACTIONS (Approve / Reject / Reply)
+    # 6. ADMIN ACTIONS
     elif data.startswith("appr|"):
         target = int(data.split("|")[1])
         ADMIN_STATE[uid] = {"step": "deliver", "target": target}
@@ -214,11 +234,29 @@ async def handle_cb(client, callback: CallbackQuery):
         ADMIN_STATE[uid] = {"step": "reply_report", "target": target}
         await callback.message.edit_caption("✍️ **Enter Reply for User:**")
 
-    # 7. BACK / CANCEL
+    # 7. MAIN MENU (SWAP BACK TO BANNER)
     elif data == "main_menu" or data == "cancel":
         if uid in USER_STATE: del USER_STATE[uid]
-        await callback.message.delete()
-        await start(client, callback.message)
+        
+        user_mention = callback.from_user.mention
+        text = (
+            f"👋 **Hello {user_mention}!**\n"
+            f"**Welcome back to Premium Store!** 🛒\n\n"
+            f"👇 **Select a Category below:**"
+        )
+        
+        buttons = InlineKeyboardMarkup([
+            [InlineKeyboardButton("🎬 OTT & Movies", callback_data="cat_ott"), InlineKeyboardButton("▶️ YouTube & Anime", callback_data="cat_yt_anime")],
+            [InlineKeyboardButton("🎨 Tools & Work", callback_data="cat_tools"), InlineKeyboardButton("🛡 VPN & Others", callback_data="cat_vpn_other")],
+            [InlineKeyboardButton("⚠️ Report Issue", callback_data="report_issue")]
+        ])
+        
+        # Try editing media back to Banner (Smooth)
+        try:
+            await callback.message.edit_media(InputMediaPhoto(START_IMAGE_URL, caption=text), reply_markup=buttons)
+        except:
+            await callback.message.delete()
+            await client.send_photo(uid, START_IMAGE_URL, caption=text, reply_markup=buttons)
 
 # --- MESSAGE HANDLER ---
 @app.on_message(filters.photo | filters.text)
@@ -230,7 +268,6 @@ async def handle_inputs(client, message):
         state = ADMIN_STATE[uid]
         target = state["target"]
         
-        # 1. PRODUCT DELIVERY
         if state["step"] == "deliver":
             msg = message.text
             try:
@@ -238,7 +275,6 @@ async def handle_inputs(client, message):
                 await message.reply_text("✅ **Product Sent!**")
             except: await message.reply_text("⚠️ Failed to send.")
         
-        # 2. REPLY TO REPORT
         elif state["step"] == "reply_report":
             msg = message.text
             try:
@@ -256,16 +292,13 @@ async def handle_inputs(client, message):
     # 1. HANDLE REPORT
     if state["step"] == "waiting_report":
         admin_markup = InlineKeyboardMarkup([[InlineKeyboardButton("↩️ Reply to User", callback_data=f"reply_report|{uid}")]])
-        
         if message.text:
             text = f"⚠️ **ISSUE REPORT**\n👤: {message.from_user.mention} (`{uid}`)\n📝: {message.text}"
             await client.send_message(ADMIN_ID, text, reply_markup=admin_markup)
         elif message.photo:
             cap = f"⚠️ **ISSUE (SCREENSHOT)**\n👤: {message.from_user.mention}\n📝: {message.caption or 'No text'}"
             await client.send_photo(ADMIN_ID, message.photo.file_id, caption=cap, reply_markup=admin_markup)
-        else:
-            return await message.reply("⚠️ Text or Photo only.")
-            
+        else: return await message.reply("⚠️ Text or Photo only.")
         await message.reply("✅ **Report Sent!** Admin will contact you.")
         del USER_STATE[uid]
         return
