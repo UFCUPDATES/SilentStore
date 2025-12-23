@@ -40,7 +40,7 @@ DRAMA_APPS = {
     "dash": {"name": "Dash Reels", "price": 29}
 }
 
-# --- 🛒 FULL PRODUCT LIST (Added Missing Services) ---
+# --- 🛒 FULL PRODUCT LIST ---
 SERVICES = {
     # --- ROW 1: OTP Services ---
     "hotstar": {
@@ -215,29 +215,21 @@ SERVICES = {
 def get_start_keyboard():
     return InlineKeyboardMarkup([
         [InlineKeyboardButton("🛒 Select a Service", callback_data="open_shop")],
-        [InlineKeyboardButton("🔗 Referral Link", callback_data="ref"), InlineKeyboardButton("🌑 Jarvis Coins", callback_data="coins")],
         [InlineKeyboardButton("📋 Terms of Service", callback_data="terms")],
         [InlineKeyboardButton("📞 Contact", url=f"tg://user?id={ADMIN_ID}"), InlineKeyboardButton("🆘 Help", callback_data="help")]
     ])
 
 def get_services_keyboard():
-    # 1. Drama Folder Button (Top)
     buttons = [[InlineKeyboardButton("🎬 Short Drama Apps 📂", callback_data="open_drama")]]
-    
-    # 2. Main Services Grid
     keys = list(SERVICES.keys())
-    # Loop to create rows of 2
     for i in range(0, len(keys), 2):
         row = []
-        # Button 1
         key1 = keys[i]
         row.append(InlineKeyboardButton(SERVICES[key1]["name"], callback_data=f"srv|{key1}"))
-        # Button 2 (if exists)
         if i + 1 < len(keys):
             key2 = keys[i+1]
             row.append(InlineKeyboardButton(SERVICES[key2]["name"], callback_data=f"srv|{key2}"))
         buttons.append(row)
-    
     buttons.append([InlineKeyboardButton("🔙 Back to Main Menu", callback_data="main_menu")])
     return InlineKeyboardMarkup(buttons)
 
@@ -263,7 +255,6 @@ async def callbacks(client, callback: CallbackQuery):
     data = callback.data
     uid = callback.from_user.id
     
-    # Navigation
     if data == "main_menu":
         await callback.message.edit_media(InputMediaPhoto(START_IMAGE_URL, caption="🌟 **Welcome Back!**"), reply_markup=get_start_keyboard())
 
@@ -276,7 +267,6 @@ async def callbacks(client, callback: CallbackQuery):
     elif data == "terms":
         await callback.answer("Policy: No Refunds after delivery.", show_alert=True)
 
-    # Product Details (Main List)
     elif data.startswith("srv|"):
         key = data.split("|")[1]
         srv = SERVICES[key]
@@ -284,15 +274,12 @@ async def callbacks(client, callback: CallbackQuery):
         for plan in srv["plans"]:
             btns.append([InlineKeyboardButton(f"⏱ {plan['label']} - ₹{plan['price']}", callback_data=f"pay|{key}|{plan['id']}")])
         btns.append([InlineKeyboardButton("🔙 Back", callback_data="open_shop")])
-        
         await callback.message.edit_caption(f"**{srv['name']}**\n\n{srv['desc']}\n\n👇 **Select duration:**", reply_markup=InlineKeyboardMarkup(btns))
 
-    # Payment QR Show (Universal Logic)
     elif data.startswith("pay|") or data.startswith("payshort|"):
         is_short = "payshort" in data
         key = data.split("|")[1]
         
-        # Determine Name, Price, ID
         if is_short:
             name = DRAMA_APPS[key]["name"]
             price = DRAMA_APPS[key]["price"]
@@ -316,14 +303,12 @@ async def callbacks(client, callback: CallbackQuery):
             f"👇 **Scan QR or Pay to:**\n`{UPI_ID}`"
         )
         
-        # Setup State
         USER_STATE[uid] = {"step": ST_PHOTO, "key": key, "is_short": is_short, "plan_id": plan_id}
 
         btns = InlineKeyboardMarkup([
             [InlineKeyboardButton("✅ Check Payment (Submit Proof)", callback_data="ask_proof")],
             [InlineKeyboardButton("🔙 Back", callback_data="open_drama" if is_short else f"srv|{key}")]
         ])
-        
         await callback.message.edit_media(InputMediaPhoto(QR_IMAGE_URL, caption=text), reply_markup=btns)
 
     elif data == "ask_proof":
@@ -339,29 +324,29 @@ async def callbacks(client, callback: CallbackQuery):
         action = data.split("|")[0]
         target_uid = int(data.split("|")[1])
 
-        if action == "adm_inv": # Invite Sent
+        if action == "adm_inv":
             await client.send_message(target_uid, "✅ **Order Completed!**\n\nWe have sent the Invite Link to your Email.\nPlease check your Inbox/Spam folder.")
             await callback.edit_message_caption("✅ **Invite Sent.**")
 
-        elif action == "adm_std": # Standard (ID/Pass)
+        elif action == "adm_std":
             USER_STATE[ADMIN_ID] = {"step": ST_ADMIN_TXT, "target": target_uid}
             await callback.edit_message_caption("✍️ **Enter ID/Pass to send:**")
 
-        elif action == "adm_otp": # Ask Number
+        elif action == "adm_otp":
             await client.send_message(target_uid, "✅ **Payment Accepted!**\n\nPlease send your **Mobile Number** now.")
             USER_STATE[target_uid] = {"step": ST_WAIT_NUM}
             await callback.edit_message_caption("⏳ **Waiting for User Number...**")
 
-        elif action == "adm_reqotp": # Ask OTP
+        elif action == "adm_reqotp":
             await client.send_message(target_uid, "🔔 **OTP Requested!**\n\nPlease send the **OTP**.")
             USER_STATE[target_uid] = {"step": ST_WAIT_OTP}
             await callback.edit_message_caption("⏳ **Waiting for OTP...**")
 
-        elif action == "adm_suc": # Success
+        elif action == "adm_suc":
             await client.send_message(target_uid, "✅ **Login Successful!**\n\nThank you for purchasing.")
             await callback.edit_message_caption("✅ **Success.**")
 
-        elif action == "adm_rej": # Reject
+        elif action == "adm_rej":
             await client.send_message(target_uid, "❌ **Payment Rejected.**\nContact Admin.")
             await callback.edit_message_caption("❌ **Rejected.**")
 
@@ -389,8 +374,12 @@ async def handle_msg(client, message):
         if not message.photo: 
             await message.reply("⚠️ Please send a Photo (Screenshot).")
             return
+        
+        # SAVE PROOF & MENTION (For Clickable Name)
         state["pid_proof"] = message.photo.file_id
+        state["mention"] = message.from_user.mention # Yeh user ka naam link k sath save karega
         state["step"] = ST_UTR
+        
         await message.reply("📝 **Screenshot Received.**\n\nNow please type the **UTR / Transaction ID**:")
 
     # Step 2: User sends UTR -> Check Product Type
@@ -400,7 +389,7 @@ async def handle_msg(client, message):
         
         # Determine Service Type
         if state.get("is_short"):
-            srv_type = "std" # Drama apps behave like ID/Pass
+            srv_type = "std" 
         else:
             srv_key = state["key"]
             srv_type = SERVICES[srv_key]["type"]
@@ -437,7 +426,6 @@ async def handle_msg(client, message):
         del USER_STATE[uid]
 
 async def send_proof_to_admin(client, uid, state):
-    # Fetch details based on Short Drama or Main Service
     if state.get("is_short"):
         name = DRAMA_APPS[state["key"]]["name"]
         price = DRAMA_APPS[state["key"]]["price"]
@@ -452,13 +440,16 @@ async def send_proof_to_admin(client, uid, state):
         label = plan["label"]
         srv_type = srv["type"]
     
+    # Use the saved 'mention' (Clickable Name)
+    user_link = state.get("mention", f"User {uid}")
+
     caption = (
         f"🚨 **NEW ORDER** 🚨\n\n"
-        f"👤 User: `{uid}`\n"
-        f"🛒 Item: **{name}**\n"
-        f"📅 Plan: {label}\n"
-        f"💰 Price: ₹{price}\n"
-        f"🧾 UTR: `{state['utr']}`"
+        f"👤 **User:** {user_link} (`{uid}`)\n"
+        f"🛒 **Item:** {name}\n"
+        f"📅 **Plan:** {label}\n"
+        f"💰 **Price:** ₹{price}\n"
+        f"🧾 **UTR:** `{state['utr']}`"
     )
 
     btns = []
@@ -474,7 +465,12 @@ async def send_proof_to_admin(client, uid, state):
     
     btns.append([InlineKeyboardButton("❌ Reject Payment", callback_data=f"adm_rej|{uid}")])
 
-    await client.send_photo(ADMIN_ID, state["pid_proof"], caption=caption, reply_markup=InlineKeyboardMarkup(btns))
+    # Send Photo and PIN IT
+    sent_msg = await client.send_photo(ADMIN_ID, state["pid_proof"], caption=caption, reply_markup=InlineKeyboardMarkup(btns))
+    try:
+        await sent_msg.pin() # Auto-Pin for Admin
+    except:
+        pass
 
-print("Bot with COMPLETE Services Running...")
+print("Bot with Pinned Messages & User Mention Running...")
 app.run()
