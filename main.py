@@ -13,7 +13,7 @@ ADMIN_ID = 8217013403
 # QR Code Image 
 QR_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg"
 # Start Banner Image
-START_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg"
+START_IMAGE_URL = "https://files.catbox.moe/8ietvv.jpg"
 
 app = Client("SilentStore", api_id=API_ID, api_hash=API_HASH, bot_token=BOT_TOKEN)
 
