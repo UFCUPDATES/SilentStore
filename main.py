@@ -33,16 +33,11 @@ ST_ADMIN_GIVE_NUM = 7  # Admin Number de raha hai
 ST_ADMIN_GIVE_OTP = 8  # Admin OTP de raha hai
 
 # --- TEXT DESCRIPTIONS ---
-# 1. Standard OTP Description (User gives number) - For Hotstar Super, SonyLIV, etc.
 DESC_OTP = "• Activation via Mobile Number & OTP.\n• 100% Secure & Trusted."
-
-# 2. Invite Description
 DESC_INVITE = "• Subscription activated on your Email.\n• We will send an invite link."
-
-# 3. ID/Pass Description
 DESC_IDPASS = "• We will provide Email & Password.\n• Login and enjoy."
 
-# 4. Friendly Admin-Hosted Description (For Hotstar Premium only)
+# Friendly Admin-Hosted Description (For Hotstar Premium only)
 DESC_HOTSTAR_PREM = (
     "✨ **Hassle-Free Login!**\n\n"
     "• **We Provide the Number:** Admin will send you a registered Mobile Number.\n"
@@ -70,7 +65,7 @@ SERVICES = {
     # --- HOTSTAR SUPER (User gives Number -> Standard 'otp') ---
     "hotstar_super": {
         "name": "Hotstar Super",
-        "type": "otp",  # Yeh normal OTP system rahega
+        "type": "otp",  
         "desc": f"⚡️ **Hotstar Super**\n• Full HD, 2 Devices (Ads)\n\n{DESC_OTP}",
         "plans": [{"id": "sup_1m", "label": "1 Month", "price": 60}]
     },
@@ -78,7 +73,7 @@ SERVICES = {
     # --- HOTSTAR PREMIUM (Admin gives Number -> Special 'admin_otp') ---
     "hotstar_prem": {
         "name": "Hotstar Premium",
-        "type": "admin_otp", # Yeh naya Admin system rahega
+        "type": "admin_otp", 
         "desc": f"👑 **Hotstar Premium**\n• 4K, 4 Devices (No Ads)\n\n{DESC_HOTSTAR_PREM}",
         "plans": [{"id": "prem_1m", "label": "1 Month", "price": 79}, {"id": "prem_3m", "label": "3 Months", "price": 199}]
     },
@@ -456,29 +451,33 @@ async def callbacks(client, callback: CallbackQuery):
 async def handle_msg(client, message):
     uid = message.from_user.id
 
-    # --- ADMIN INPUT LOGIC ---
+    # --- ADMIN INPUT LOGIC (FIXED: Checks for 'target' key) ---
     if uid == ADMIN_ID and uid in USER_STATE:
-        admin_step = USER_STATE[uid]["step"]
-        target_uid = USER_STATE[uid]["target"]
+        state = USER_STATE[uid]
+        
+        # FIX: Ensure we are in an Admin Action state, not testing as User
+        if "target" in state:
+            admin_step = state["step"]
+            target_uid = state["target"]
 
-        if admin_step == ST_ADMIN_TXT: # Standard Product
-            await client.send_message(target_uid, f"✅ **Order Delivered!**\n\nDetails:\n`{message.text}`\n\nThanks!")
-            await message.reply("✅ **Sent.**")
-            del USER_STATE[ADMIN_ID]
-            return
+            if admin_step == ST_ADMIN_TXT: # Standard Product
+                await client.send_message(target_uid, f"✅ **Order Delivered!**\n\nDetails:\n`{message.text}`\n\nThanks!")
+                await message.reply("✅ **Sent.**")
+                del USER_STATE[ADMIN_ID]
+                return
 
-        elif admin_step == ST_ADMIN_GIVE_NUM: # Hotstar Premium Number
-            btn = InlineKeyboardMarkup([[InlineKeyboardButton("🔓 Request OTP Now", callback_data="usr_req_otp")]])
-            await client.send_message(target_uid, f"✅ **Payment Approved!**\n\nHere is the Login Number:\n`{message.text}`\n\n👉 Enter this number in App, then click button below:", reply_markup=btn)
-            await message.reply("✅ **Number Sent.** Waiting for user to request OTP.")
-            del USER_STATE[ADMIN_ID]
-            return
+            elif admin_step == ST_ADMIN_GIVE_NUM: # Hotstar Premium Number
+                btn = InlineKeyboardMarkup([[InlineKeyboardButton("🔓 Request OTP Now", callback_data="usr_req_otp")]])
+                await client.send_message(target_uid, f"✅ **Payment Approved!**\n\nHere is the Login Number:\n`{message.text}`\n\n👉 Enter this number in App, then click button below:", reply_markup=btn)
+                await message.reply("✅ **Number Sent.** Waiting for user to request OTP.")
+                del USER_STATE[ADMIN_ID]
+                return
 
-        elif admin_step == ST_ADMIN_GIVE_OTP: # Hotstar Premium OTP
-            await client.send_message(target_uid, f"🔑 **Your OTP:** `{message.text}`\n\nLogin Fast!")
-            await message.reply("✅ **OTP Sent.**")
-            del USER_STATE[ADMIN_ID]
-            return
+            elif admin_step == ST_ADMIN_GIVE_OTP: # Hotstar Premium OTP
+                await client.send_message(target_uid, f"🔑 **Your OTP:** `{message.text}`\n\nLogin Fast!")
+                await message.reply("✅ **OTP Sent.**")
+                del USER_STATE[ADMIN_ID]
+                return
 
     # --- USER PURCHASE FLOW ---
     if uid not in USER_STATE: return
