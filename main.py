@@ -36,10 +36,7 @@ ST_ADMIN_GIVE_OTP = 8  # Admin OTP de raha hai
 DESC_OTP = "• Activation via Mobile Number & OTP.\n• 100% Secure & Trusted."
 DESC_INVITE = "• Subscription activated on your Email.\n• We will send an invite link."
 DESC_IDPASS = "• We will provide Email & Password.\n• Login and enjoy."
-
-# Friendly Admin-Hosted Description (For Hotstar Premium only)
 DESC_HOTSTAR_PREM = (
-    "✨ **Hassle-Free Login!**\n\n"
     "• **We Provide the Number:** Admin will send you a registered Mobile Number.\n"
     "• **Easy Login:** Just enter that number in your App & request OTP here.\n"
     "• **Instant Access:** We give you the code, and you start watching! 🍿"
@@ -89,26 +86,26 @@ SERVICES = {
         "name": "Zee5 Premium",
         "type": "otp",
         "desc": f"🦁 **Zee5 Premium**\n\n{DESC_OTP}",
-        "plans": [{"id": "1m", "label": "1 Month", "price": 49}]
+        "plans": [{"id": "1m", "label": "1 Year", "price": 199}]
     },
 
     # --- ROW 2 ---
-    "hoichoi": {
-        "name": "Hoichoi Premium",
+    "appletv": {
+        "name": "Apple Tv",
         "type": "std",
-        "desc": f"🎬 **Hoichoi Premium**\n\n{DESC_IDPASS}",
-        "plans": [{"id": "1m", "label": "1 Month", "price": 49}]
+        "desc": f"🎬 **Apple Tv Premium**\n\n{DESC_IDPASS}",
+        "plans": [{"id": "1m", "label": "1 Month", "price": 399}]
     },
     "canva": {
         "name": "Canva Premium (Edu)",
         "type": "invite",
         "desc": f"🎨 **Canva Premium**\n\n{DESC_INVITE}",
-        "plans": [{"id": "life", "label": "Lifetime", "price": 99}]
+        "plans": [{"id": "1m", "label": "1 Month", "price": 25}, {"id": "1m", "label": "3 Month", "price": 50}, {"id": "3m", "label": "6 Month", "price": 75}, {"id": "6m", "label": "12 Month", "price": 100}]
     },
     
     # --- ROW 3 ---
     "gemini": {
-        "name": "Gemini AI",
+        "name": "Gemini Pro",
         "type": "invite",
         "desc": f"🤖 **Gemini Advanced AI**\n\n{DESC_INVITE}",
         "plans": [{"id": "1m", "label": "Advanced 1 Month", "price": 35}]
@@ -122,7 +119,7 @@ SERVICES = {
 
     # --- ROW 4 ---
     "coursera": {
-        "name": "Coursera Premium",
+        "name": "Coursera Plus",
         "type": "std",
         "desc": f"🎓 **Coursera Plus**\n\n{DESC_IDPASS}",
         "plans": [{"id": "1y", "label": "1 Year", "price": 1299}]
@@ -205,10 +202,10 @@ SERVICES = {
     },
 
     # --- ROW 10 ---
-    "lovable": {
-        "name": "Lovable AI",
+    "chatgpt": {
+        "name": "ChatGpt",
         "type": "std",
-        "desc": f"❤️ **Lovable AI**\n\n{DESC_IDPASS}",
+        "desc": f"**ChatGpt Go **\n\n{DESC_IDPASS}",
         "plans": [{"id": "1m", "label": "1 Month", "price": 149}]
     },
     "surfshark": {
@@ -229,15 +226,15 @@ SERVICES = {
         "name": "Crunchyroll Mega Fan",
         "type": "std",
         "desc": f"🎎 **Crunchyroll Mega Fan**\n\n{DESC_IDPASS}",
-        "plans": [{"id": "1m", "label": "1 Month", "price": 79}]
+        "plans": [{"id": "1m", "label": "1 Month", "price": 49}, {"id": "3m", "label": "3 Month", "price": 99}, {"id": "6m", "label": "6 Month", "price": 149}, {"id": "12m", "label": "12 Month", "price": 199}]
     },
 
     # --- ROW 12 ---
     "duolingo": {
-        "name": "Super Duolingo",
+        "name": "Duolingo (Super)",
         "type": "invite",
-        "desc": f"🦉 **Super Duolingo**\n\n{DESC_INVITE}",
-        "plans": [{"id": "life", "label": "Lifetime", "price": 149}]
+        "desc": f"🦉 **Duolingo (Super)**\n\n{DESC_INVITE}",
+        "plans": [{"id": "1y", "label": "1 Year", "price": 799}]
     }
 }
 
@@ -254,7 +251,7 @@ def get_main_shop_keyboard():
     
     layout_keys = [
         "grp_hotstar", "sonyliv",
-        "zee5", "hoichoi",
+        "zee5", "appletv",
         "canva", "gemini",
         "google_ultra", "coursera", 
         "apple_music", "linkedin",
@@ -262,7 +259,7 @@ def get_main_shop_keyboard():
         "prime", "yt_prem",
         "adobe", "ms365",
         "gemini_pro", "google_one",
-        "times_prime", "lovable",
+        "times_prime", "chatgpt",
         "surfshark", "octohide",
         "crunchyroll", "duolingo"
     ]
