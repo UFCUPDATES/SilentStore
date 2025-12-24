@@ -14,7 +14,7 @@ BOT_TOKEN = "8210115470:AAFTcOnNUFj--fz2XVoYiLpJMd0ttgOlnO4"
 MONGO_URL = "mongodb+srv://bsdk:betichod@cluster0.fgj1r9z.mongodb.net/?retryWrites=true&w=majority" 
 
 # ⚠️ ADMIN ID (Numbers Only)
-ADMIN_ID = 8217013403
+ADMIN_ID = 7926443195
 UPI_ID = "the.luckyxrajakumar@fam"  
 
 # Images
