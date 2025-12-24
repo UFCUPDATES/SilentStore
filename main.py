@@ -17,10 +17,19 @@ MONGO_URL = "mongodb+srv://bsdk:betichod@cluster0.fgj1r9z.mongodb.net/?retryWrit
 OWNER_ID = 8217013403
 
 # Default Fallback Values
-DEFAULT_UPI = "the.luckyxrajakumar@fam"
-DEFAULT_QR = "https://files.catbox.moe/waawkz.jpg" 
+DEFAULT_UPI = "gulammohiuddin11@naviaxis"
+DEFAULT_QR = "https://files.catbox.moe/avu8mw.jpg" 
 DEFAULT_START_IMG = "https://files.catbox.moe/8ietvv.jpg"
 DEFAULT_BTN_TEXT = "🛒 Browse Store"
+
+# Default Channel Post Template
+DEFAULT_CHANNEL_TEMPLATE = (
+    "✅ **Verified Purchase!**\n\n"
+    "🛒 Item: {item}\n"
+    "📅 Plan: {plan}\n"
+    "💰 Price: {price}\n\n"
+    "🤖 **Buy via:** @{bot_username}"
+)
 
 # --- DATABASE CONNECTION ---
 mongo_client = AsyncIOMotorClient(MONGO_URL)
@@ -55,6 +64,7 @@ ST_ADD_SRV_TYPE = 21
 ST_ADD_SRV_DESC = 22
 ST_BROADCAST = 30 
 ST_SET_IMAGE = 40 
+ST_EDIT_CHANNEL_TEMPLATE = 50 
 
 # Admin Hosted OTP States
 ST_ADMIN_GIVE_NUM = 7  
@@ -116,7 +126,7 @@ DEFAULT_SERVICES_LIST = {
     "duolingo": { "name": "Duolingo (Super)", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1y", "label": "1 Year", "price": 799}]}
 }
 
-# --- DEFAULT SETTINGS (With new fields) ---
+# --- DEFAULT SETTINGS ---
 DEFAULT_SETTINGS = {
     "terms": "📜 **Terms of Service**\n\n1. No Refunds after delivery.\n2. Order processing takes 10-30 mins.",
     "help": "🆘 **Help & Support**\n\nContact Admin for support.",
@@ -127,7 +137,13 @@ DEFAULT_SETTINGS = {
     "start_image": DEFAULT_START_IMG,
     "qr_image": DEFAULT_QR,
     "upi_id": DEFAULT_UPI,
-    "start_btn_text": DEFAULT_BTN_TEXT
+    "start_btn_text": DEFAULT_BTN_TEXT,
+    "proof_channel": None,
+    "channel_template": DEFAULT_CHANNEL_TEMPLATE,
+    "btn1_text": "📢 Join Channel",
+    "btn1_url": "https://t.me/telegram",
+    "btn2_text": "💬 Support Group",
+    "btn2_url": "https://t.me/telegram"
 }
 
 # --- DB HELPERS ---
@@ -147,12 +163,19 @@ async def get_total_users():
 
 # --- KEYBOARDS ---
 def get_start_keyboard():
-    # Dynamic Button Text
     btn_txt = SETTINGS.get("start_btn_text", DEFAULT_BTN_TEXT)
+    
+    # Extra Buttons (Dynamic)
+    b1_txt = SETTINGS.get("btn1_text", "📢 Channel")
+    b1_url = SETTINGS.get("btn1_url", "https://t.me/")
+    b2_txt = SETTINGS.get("btn2_text", "💬 Group")
+    b2_url = SETTINGS.get("btn2_url", "https://t.me/")
+
     return InlineKeyboardMarkup([
         [InlineKeyboardButton(btn_txt, callback_data="open_shop")],
         [InlineKeyboardButton("📋 Terms of Service", callback_data="terms")],
-        [InlineKeyboardButton("📞 Contact", callback_data="contact"), InlineKeyboardButton("🆘 Help", callback_data="help")]
+        [InlineKeyboardButton("📞 Contact", callback_data="contact"), InlineKeyboardButton("🆘 Help", callback_data="help")],
+        [InlineKeyboardButton(b1_txt, url=b1_url), InlineKeyboardButton(b2_txt, url=b2_url)] # New Row
     ])
 
 def get_main_shop_keyboard():
@@ -199,7 +222,7 @@ def get_admin_dashboard():
 # --- ADMIN COMMANDS ---
 @app.on_message(filters.command("id"))
 async def show_id(client, message):
-    await message.reply(f"🆔 **Your User ID:** `{message.from_user.id}`")
+    await message.reply(f"🆔 **Your User ID:** `{message.from_user.id}`\n(Chat ID: `{message.chat.id}`)")
 
 @app.on_message(filters.command("addadmin") & filters.user(OWNER_ID))
 async def add_admin_cmd(client, message):
@@ -326,10 +349,13 @@ async def callbacks(client, callback: CallbackQuery):
 
         elif data == "edit_settings":
             btns = [
-                [InlineKeyboardButton("📝 Terms", callback_data="ed_set|terms"), InlineKeyboardButton("📝 Help", callback_data="ed_set|help")],
-                [InlineKeyboardButton("📝 Contact", callback_data="ed_set|contact"), InlineKeyboardButton("💳 Set UPI ID", callback_data="ed_set|upi_id")],
-                [InlineKeyboardButton("🔘 Start Button Name", callback_data="ed_set|start_btn_text")],
-                [InlineKeyboardButton("🖼 Start Image", callback_data="set_img|start_image"), InlineKeyboardButton("🖼 QR Image", callback_data="set_img|qr_image")],
+                [InlineKeyboardButton("Terms", callback_data="ed_set|terms"), InlineKeyboardButton("Help", callback_data="ed_set|help")],
+                [InlineKeyboardButton("Contact", callback_data="ed_set|contact"), InlineKeyboardButton("Set UPI", callback_data="ed_set|upi_id")],
+                [InlineKeyboardButton("Btn Name", callback_data="ed_set|start_btn_text"), InlineKeyboardButton("Proof Channel ID", callback_data="ed_set|proof_channel")],
+                [InlineKeyboardButton("📝 Channel Template", callback_data="ed_set|channel_template")], 
+                [InlineKeyboardButton("Btn 1 Name", callback_data="ed_set|btn1_text"), InlineKeyboardButton("Btn 1 URL", callback_data="ed_set|btn1_url")],
+                [InlineKeyboardButton("Btn 2 Name", callback_data="ed_set|btn2_text"), InlineKeyboardButton("Btn 2 URL", callback_data="ed_set|btn2_url")],
+                [InlineKeyboardButton("Start Image", callback_data="set_img|start_image"), InlineKeyboardButton("QR Image", callback_data="set_img|qr_image")],
                 [InlineKeyboardButton("🔙 Back", callback_data="adm_back")]
             ]
             await callback.message.edit_text("⚙️ **Settings**", reply_markup=InlineKeyboardMarkup(btns))
@@ -343,9 +369,22 @@ async def callbacks(client, callback: CallbackQuery):
 
         elif data.startswith("ed_set|"):
             key = data.split("|")[1]
-            USER_STATE[uid] = {"step": ST_EDIT_SETTING_TEXT, "key": key}
-            curr = SETTINGS.get(key, "Not Set")
-            await callback.message.edit_text(f"✍️ **Editing: {key}**\n\nCurrent: `{curr}`\n\n👇 **Send New Value:**", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="cancel_edit")]]))
+            if key == "channel_template":
+                USER_STATE[uid] = {"step": ST_EDIT_CHANNEL_TEMPLATE}
+                txt = (
+                    "📝 **Edit Channel Post Template**\n\n"
+                    "Available Variables:\n"
+                    "`{item}` - Service Name\n"
+                    "`{plan}` - Plan Name\n"
+                    "`{price}` - Price\n"
+                    "`{bot_username}` - Bot Username\n\n"
+                    "👇 **Send new template:**"
+                )
+                await callback.message.edit_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="cancel_edit")]]))
+            else:
+                USER_STATE[uid] = {"step": ST_EDIT_SETTING_TEXT, "key": key}
+                curr = SETTINGS.get(key, "Not Set")
+                await callback.message.edit_text(f"✍️ **Editing: {key}**\n\nCurrent: `{curr}`\n\n👇 **Send New Value:**", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="cancel_edit")]]))
             return
 
         elif data == "add_service":
@@ -406,8 +445,21 @@ async def callbacks(client, callback: CallbackQuery):
             _, key, plan_id = data.split("|")
             SERVICES[key]["plans"] = [p for p in SERVICES[key]["plans"] if p["id"] != plan_id]
             await save_services_to_db(SERVICES)
+            
+            # REFRESH MENU
+            srv = SERVICES[key]
+            btns = [
+                [InlineKeyboardButton(f"✏️ Name", callback_data=f"ed_field|{key}|name"), InlineKeyboardButton(f"📝 Desc", callback_data=f"ed_field|{key}|desc")],
+                [InlineKeyboardButton("➕ Add Plan", callback_data=f"add_plan|{key}")]
+            ]
+            for plan in srv["plans"]:
+                btns.append([InlineKeyboardButton(f"🗑 Del: {plan['label']} (₹{plan['price']})", callback_data=f"del_plan|{key}|{plan['id']}")])
+            
+            btns.append([InlineKeyboardButton("🗑 DELETE SERVICE", callback_data=f"del_srv|{key}")])
+            btns.append([InlineKeyboardButton("🔙 Back", callback_data="adm_back")])
+            
+            await callback.message.edit_text(f"🔧 **Editing:** {srv['name']}", reply_markup=InlineKeyboardMarkup(btns))
             await callback.answer("Deleted", show_alert=True)
-            await callbacks(client, callback)
             return
 
         elif data == "cancel_edit":
@@ -451,7 +503,6 @@ async def callbacks(client, callback: CallbackQuery):
                 await callback.answer("Plan Error", show_alert=True)
                 return
 
-        # DYNAMIC UPI AND QR
         upi_val = SETTINGS.get("upi_id", DEFAULT_UPI)
         qr_img = SETTINGS.get("qr_image", DEFAULT_QR)
         
@@ -482,6 +533,33 @@ async def callbacks(client, callback: CallbackQuery):
         action = data.split("|")[0]
         try: target_uid = int(data.split("|")[1])
         except: return
+
+        # --- AUTO POST TO CHANNEL (Custom Template) ---
+        if action in ["adm_inv", "adm_std", "adm_otp", "adm_give_num"]:
+            proof_channel = SETTINGS.get("proof_channel")
+            if proof_channel:
+                try:
+                    orig_caption = callback.message.caption or ""
+                    item_val = "Unknown"
+                    plan_val = "Unknown"
+                    price_val = "Unknown"
+                    
+                    for line in orig_caption.split("\n"):
+                        if "🛒" in line: item_val = line.split(":", 1)[1].strip()
+                        if "📅" in line: plan_val = line.split(":", 1)[1].strip()
+                        if "💰" in line: price_val = line.split(":", 1)[1].strip()
+
+                    template = SETTINGS.get("channel_template", DEFAULT_CHANNEL_TEMPLATE)
+                    final_caption = template.format(
+                        item=item_val,
+                        plan=plan_val,
+                        price=price_val,
+                        bot_username=app.me.username
+                    )
+                    
+                    await client.copy_message(chat_id=int(proof_channel), from_chat_id=uid, message_id=callback.message.id, caption=final_caption)
+                except Exception as e:
+                    print(f"Channel Post Error: {e}")
 
         if action == "adm_inv":
             await client.send_message(target_uid, "✅ **Order Completed!**\nInvite Sent.")
@@ -565,11 +643,22 @@ async def handle_msg(client, message):
             await message.reply("✅ Updated!", reply_markup=get_admin_dashboard())
             return
 
-        if step == ST_EDIT_SETTING_TEXT:
-            SETTINGS[state["key"]] = message.text
+        if step == ST_EDIT_CHANNEL_TEMPLATE:
+            SETTINGS["channel_template"] = message.text
             await save_settings_to_db(SETTINGS)
             del USER_STATE[uid]
-            await message.reply(f"✅ **{state['key']} Updated!**", reply_markup=get_admin_dashboard())
+            await message.reply("✅ Template Saved!", reply_markup=get_admin_dashboard())
+            return
+
+        if step == ST_EDIT_SETTING_TEXT:
+            key = state["key"]
+            if key == "proof_channel":
+                try: int(message.text)
+                except: return await message.reply("⚠️ Enter valid ID (e.g. -100123456)")
+            SETTINGS[key] = message.text
+            await save_settings_to_db(SETTINGS)
+            del USER_STATE[uid]
+            await message.reply(f"✅ **{key} Updated!**", reply_markup=get_admin_dashboard())
             return
 
         if step == ST_ADD_PLAN_LABEL:
