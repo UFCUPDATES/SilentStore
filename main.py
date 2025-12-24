@@ -9,9 +9,10 @@ BOT_TOKEN = "8038919105:AAHvf-boHewHQlS9JJDNpztvWNSmkW2qRCk"
 
 # ⚠️ ADMIN ID (Numbers Only)
 ADMIN_ID = 8217013403
-UPI_ID = "the.luckyxrajakumar@fam"     
+UPI_ID = "the.luckyxrajakumar@fam"  # Sirf UPI ID yahan dalein
 
 # Images
+# Agar QR Code hatana hai to is URL ko empty chhod dein ya wahi rehne dein
 QR_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg" 
 START_IMAGE_URL = "https://files.catbox.moe/8ietvv.jpg"
 
@@ -33,18 +34,41 @@ DESC_OTP = "• Activation via Mobile Number & OTP.\n• 100% Secure & Trusted."
 DESC_INVITE = "• Subscription activated on your Email.\n• We will send an invite link."
 DESC_IDPASS = "• We will provide Email & Password.\n• Login and enjoy."
 
-# --- 📂 SHORT DRAMA APPS (Folder Wala Data) ---
+# --- 📂 SPECIAL FOLDERS (Sirf "Double" wale items yahan dalein) ---
+# Logic: Jiske 2 versions hain (jaise Gemini), unka folder banega.
+FOLDERS = {
+    "grp_gemini": {
+        "name": "🤖 Gemini AI (Versions) 📂",
+        "items": ["gemini", "gemini_pro"] 
+    }
+}
+
+# --- 📂 SHORT DRAMA APPS ---
 DRAMA_APPS = {
-    "quicktv": {"name": "Quick TV", "price": 29},
-    "kukutv": {"name": "Kuku TV", "price": 29},
-    "dash": {"name": "Dash Reels", "price": 29}
+    "quicktv": {"name": "Quick TV", "price": 139},
+    "kukutv": {"name": "Kuku TV", "price": 139},
+    "dash": {"name": "Dash Reels", "price": 139}
 }
 
 # --- 🛒 FULL PRODUCT LIST ---
 SERVICES = {
-    # --- ROW 1: OTP Services ---
+    # --- GEMINI VERSIONS (Folder me jayenge) ---
+    "gemini": {
+        "name": "Gemini Advanced (Invite)",
+        "type": "invite",
+        "desc": f"🤖 **Gemini Advanced AI**\n\n{DESC_INVITE}",
+        "plans": [{"id": "1m", "label": "1 Month", "price": 35}]
+    },
+    "gemini_pro": {
+        "name": "Gemini Pro (Full Acc)",
+        "type": "std",
+        "desc": f"🤖 **Gemini Pro (Account)**\n\n{DESC_IDPASS}",
+        "plans": [{"id": "1m", "label": "1 Month", "price": 99}]
+    },
+
+    # --- OTHER APPS (Direct List me dikhenge) ---
     "hotstar": {
-        "name": "Hotstar Super/Premium",
+        "name": "Hotstar Super",
         "type": "otp",
         "desc": f"🎬 **Hotstar Plans**\n\n{DESC_OTP}",
         "plans": [{"id": "sup_1m", "label": "Super 1 Month", "price": 60}, {"id": "prem_1m", "label": "Premium 1 Month", "price": 99}]
@@ -55,22 +79,6 @@ SERVICES = {
         "desc": f"📺 **SonyLIV Premium**\n\n{DESC_OTP}",
         "plans": [{"id": "1m", "label": "1 Month", "price": 60}]
     },
-    
-    # --- ROW 2: OTP Services ---
-    "zee5": {
-        "name": "Zee5 Premium",
-        "type": "otp",
-        "desc": f"📺 **Zee5 Premium**\n\n{DESC_OTP}",
-        "plans": [{"id": "1m", "label": "1 Month", "price": 49}]
-    },
-    "hoichoi": {
-        "name": "Hoichoi Premium",
-        "type": "otp",
-        "desc": f"📽 **Hoichoi Premium**\n\n{DESC_OTP}",
-        "plans": [{"id": "1m", "label": "1 Month", "price": 49}]
-    },
-
-    # --- ROW 3: Music & Invites ---
     "spotify": {
         "name": "Spotify Premium",
         "type": "invite",
@@ -78,18 +86,22 @@ SERVICES = {
         "plans": [{"id": "1m", "label": "Individual 1 Month", "price": 49}]
     },
     "canva": {
-        "name": "Canva Premium (Edu)",
+        "name": "Canva Premium",
         "type": "invite",
         "desc": f"🎨 **Canva Premium**\n\n{DESC_INVITE}",
         "plans": [{"id": "1m", "label": "1 Month", "price": 25}, {"id": "12m", "label": "1 Year", "price": 100}]
     },
-
-    # --- ROW 4: AI Tools ---
-    "gemini": {
-        "name": "Gemini AI",
+    "yt_prem": {
+        "name": "YouTube Premium",
         "type": "invite",
-        "desc": f"🤖 **Gemini Advanced AI**\n\n{DESC_INVITE}",
-        "plans": [{"id": "1m", "label": "1 Month", "price": 35}]
+        "desc": f"▶️ **YouTube Premium**\n\n{DESC_INVITE}",
+        "plans": [{"id": "1m", "label": "1 Month", "price": 29}]
+    },
+    "prime": {
+        "name": "Prime Video",
+        "type": "std",
+        "desc": f"📦 **Amazon Prime Video**\n\n{DESC_IDPASS}",
+        "plans": [{"id": "1m", "label": "1 Month", "price": 49}]
     },
     "coursera": {
         "name": "Coursera Premium",
@@ -97,8 +109,6 @@ SERVICES = {
         "desc": f"🎓 **Coursera Plus**\n\n{DESC_IDPASS}",
         "plans": [{"id": "1y", "label": "1 Year", "price": 1299}]
     },
-
-    # --- ROW 5: Professional ---
     "apple_music": {
         "name": "Apple Music",
         "type": "std",
@@ -111,8 +121,6 @@ SERVICES = {
         "desc": f"💼 **LinkedIn Premium**\n\nRedeem Link or Login provided.",
         "plans": [{"id": "6m", "label": "6 Months", "price": 299}]
     },
-
-    # --- ROW 6: Tools & VPN ---
     "capcut": {
         "name": "CapCut Pro",
         "type": "std",
@@ -125,25 +133,15 @@ SERVICES = {
         "desc": f"🛡 **Proton VPN**\n\n{DESC_IDPASS}",
         "plans": [{"id": "1m", "label": "1 Month", "price": 299}]
     },
-
-    # --- ROW 7: Video Streaming ---
-    "prime": {
-        "name": "Prime Video",
+    "surfshark": {
+        "name": "Surfshark VPN",
         "type": "std",
-        "desc": f"📦 **Amazon Prime Video**\n\n{DESC_IDPASS}",
-        "plans": [{"id": "1m", "label": "1 Month", "price": 49}]
+        "desc": f"🦈 **Surfshark VPN**\n\n{DESC_IDPASS}",
+        "plans": [{"id": "1m", "label": "1 Month", "price": 69}]
     },
-    "yt_prem": {
-        "name": "YouTube Premium",
-        "type": "invite",
-        "desc": f"▶️ **YouTube Premium**\n\n{DESC_INVITE}",
-        "plans": [{"id": "1m", "label": "1 Month", "price": 29}]
-    },
-
-    # --- ROW 8: Adobe & MS ---
     "adobe": {
         "name": "Adobe Creative Cloud",
-        "type": "invite", 
+        "type": "invite",
         "desc": f"🎨 **Adobe All Apps**\n\n{DESC_INVITE}",
         "plans": [{"id": "1m", "label": "1 Month", "price": 499}]
     },
@@ -153,83 +151,46 @@ SERVICES = {
         "desc": f"💻 **Microsoft 365**\n\n{DESC_IDPASS}",
         "plans": [{"id": "life", "label": "Lifetime", "price": 499}]
     },
-
-    # --- ROW 9: Full Accounts ---
-    "gemini_pro": {
-        "name": "Gemini Pro Full",
-        "type": "std",
-        "desc": f"🤖 **Gemini Pro (Account)**\n\n{DESC_IDPASS}",
-        "plans": [{"id": "1m", "label": "1 Month", "price": 99}]
-    },
     "google_one": {
         "name": "Google One",
         "type": "invite",
         "desc": f"☁️ **Google One Storage**\n\n{DESC_INVITE}",
         "plans": [{"id": "1m", "label": "1 Month", "price": 49}]
-    },
-
-    # --- ROW 10: Misc ---
-    "times_prime": {
-        "name": "Times Prime",
-        "type": "std",
-        "desc": f"🎁 **Times Prime Code**\n\nActivation Code Provided.",
-        "plans": [{"id": "1y", "label": "1 Year", "price": 199}]
-    },
-    "lovable": {
-        "name": "Lovable AI",
-        "type": "invite",
-        "desc": f"❤️ **Lovable AI**\n\n{DESC_INVITE}",
-        "plans": [{"id": "1m", "label": "1 Month", "price": 599}]
-    },
-
-    # --- ROW 11: More VPNs ---
-    "surfshark": {
-        "name": "Surfshark VPN",
-        "type": "std",
-        "desc": f"🦈 **Surfshark VPN**\n\n{DESC_IDPASS}",
-        "plans": [{"id": "1m", "label": "1 Month", "price": 69}]
-    },
-    "octohide": {
-        "name": "Octohide VPN",
-        "type": "invite",
-        "desc": f"🛡 **Octohide VPN**\n\n{DESC_INVITE}",
-        "plans": [{"id": "3m", "label": "3 Months", "price": 99}]
-    },
-    
-    # --- Other Services ---
-    "crunchy": {
-        "name": "Crunchyroll Mega Fan",
-        "type": "std",
-        "desc": f"🍿 **Crunchyroll**\n\n{DESC_IDPASS}",
-        "plans": [{"id": "1m", "label": "1 Month", "price": 49}]
-    },
-    "duolingo": {
-        "name": "Super Duolingo",
-        "type": "invite",
-        "desc": f"🦉 **Super Duolingo**\n\n{DESC_INVITE}",
-        "plans": [{"id": "1m", "label": "1 Month", "price": 40}]
     }
 }
 
 # --- KEYBOARDS ---
 def get_start_keyboard():
     return InlineKeyboardMarkup([
-        [InlineKeyboardButton("🛒 Select a Service", callback_data="open_shop")],
+        [InlineKeyboardButton("🛒 Browse Store", callback_data="open_shop")],
         [InlineKeyboardButton("📋 Terms of Service", callback_data="terms")],
         [InlineKeyboardButton("📞 Contact", url=f"tg://user?id={ADMIN_ID}"), InlineKeyboardButton("🆘 Help", callback_data="help")]
     ])
 
-def get_services_keyboard():
+def get_main_shop_keyboard():
     buttons = [[InlineKeyboardButton("🎬 Short Drama Apps 📂", callback_data="open_drama")]]
-    keys = list(SERVICES.keys())
-    for i in range(0, len(keys), 2):
+    
+    # 1. FOLDERS (Double Versions)
+    folder_keys = list(FOLDERS.keys())
+    items_in_folders = []
+    
+    for f_key in folder_keys:
+        buttons.append([InlineKeyboardButton(FOLDERS[f_key]["name"], callback_data=f"folder|{f_key}")])
+        items_in_folders.extend(FOLDERS[f_key]["items"])
+    
+    # 2. NORMAL LIST (Single Versions)
+    all_service_keys = list(SERVICES.keys())
+    remaining_keys = [k for k in all_service_keys if k not in items_in_folders]
+    
+    for i in range(0, len(remaining_keys), 2):
         row = []
-        key1 = keys[i]
+        key1 = remaining_keys[i]
         row.append(InlineKeyboardButton(SERVICES[key1]["name"], callback_data=f"srv|{key1}"))
-        if i + 1 < len(keys):
-            key2 = keys[i+1]
+        if i + 1 < len(remaining_keys):
+            key2 = remaining_keys[i+1]
             row.append(InlineKeyboardButton(SERVICES[key2]["name"], callback_data=f"srv|{key2}"))
         buttons.append(row)
+    
     buttons.append([InlineKeyboardButton("🔙 Back to Main Menu", callback_data="main_menu")])
     return InlineKeyboardMarkup(buttons)
 
@@ -245,7 +206,7 @@ def get_drama_keyboard():
 async def start(client, message):
     await message.reply_photo(
         START_IMAGE_URL, 
-        caption=f"Hey, **{message.from_user.first_name}**\n\n🌟 **Welcome to Jarvis Bazar!**\n💳 Securely make payments using UPI!\n\n👇 **Choose an option below:**", 
+        caption=f"Hey, **{message.from_user.first_name}**\n\n🌟 **Welcome to Silent Official Store!**\n💳 Securely make payments using UPI!\n\n👇 **Click below to explore:**", 
         reply_markup=get_start_keyboard()
     )
 
@@ -259,23 +220,56 @@ async def callbacks(client, callback: CallbackQuery):
         await callback.message.edit_media(InputMediaPhoto(START_IMAGE_URL, caption="🌟 **Welcome Back!**"), reply_markup=get_start_keyboard())
 
     elif data == "open_shop":
-        await callback.message.edit_caption("🛒 **Select a Service**\nChoose a category or service below:", reply_markup=get_services_keyboard())
+        await callback.message.edit_caption("🛒 **Silent Store**\nSelect a service or folder below:", reply_markup=get_main_shop_keyboard())
 
     elif data == "open_drama":
         await callback.message.edit_caption("📂 **Short Drama Apps**\n\nSelect an app to purchase:", reply_markup=get_drama_keyboard())
 
     elif data == "terms":
         await callback.answer("Policy: No Refunds after delivery.", show_alert=True)
+        
+    elif data == "help":
+        await callback.answer("Contact Admin for support.", show_alert=True)
 
+    # --- FOLDER CLICK ---
+    elif data.startswith("folder|"):
+        f_key = data.split("|")[1]
+        folder = FOLDERS[f_key]
+        
+        btns = []
+        items = folder["items"]
+        
+        for item_key in items:
+            if item_key in SERVICES:
+                btns.append([InlineKeyboardButton(SERVICES[item_key]["name"], callback_data=f"srv|{item_key}")])
+            
+        btns.append([InlineKeyboardButton("🔙 Back to Store", callback_data="open_shop")])
+        await callback.message.edit_caption(f"📂 **{folder['name']}**\n\nSelect specific version:", reply_markup=InlineKeyboardMarkup(btns))
+
+    # --- SERVICE CLICK ---
     elif data.startswith("srv|"):
         key = data.split("|")[1]
         srv = SERVICES[key]
         btns = []
         for plan in srv["plans"]:
             btns.append([InlineKeyboardButton(f"⏱ {plan['label']} - ₹{plan['price']}", callback_data=f"pay|{key}|{plan['id']}")])
-        btns.append([InlineKeyboardButton("🔙 Back", callback_data="open_shop")])
+        
+        # Smart Back Button
+        parent_folder = None
+        for f_key, f_val in FOLDERS.items():
+            if key in f_val["items"]:
+                parent_folder = f_key
+                break
+        
+        if parent_folder:
+            back_btn = InlineKeyboardButton("🔙 Back", callback_data=f"folder|{parent_folder}")
+        else:
+            back_btn = InlineKeyboardButton("🔙 Back", callback_data="open_shop")
+            
+        btns.append([back_btn])
         await callback.message.edit_caption(f"**{srv['name']}**\n\n{srv['desc']}\n\n👇 **Select duration:**", reply_markup=InlineKeyboardMarkup(btns))
 
+    # --- PAYMENT PAGE (UPDATED - ONLY UPI) ---
     elif data.startswith("pay|") or data.startswith("payshort|"):
         is_short = "payshort" in data
         key = data.split("|")[1]
@@ -298,9 +292,9 @@ async def callbacks(client, callback: CallbackQuery):
             f"Service: **{name}**\n"
             f"Plan: **{label}**\n"
             f"Amount: **₹{price}**\n"
-            f"Order ID: `JBZR{uid}X{plan_id}`\n\n"
+            f"Order ID: `SILENT{uid}X{plan_id}`\n\n"
             f"⏰ Pay within 10 minutes.\n"
-            f"👇 **Scan QR or Pay to:**\n`{UPI_ID}`"
+            f"👇 **Pay via UPI ID:**\n`{UPI_ID}`"
         )
         
         USER_STATE[uid] = {"step": ST_PHOTO, "key": key, "is_short": is_short, "plan_id": plan_id}
@@ -472,5 +466,5 @@ async def send_proof_to_admin(client, uid, state):
     except:
         pass
 
-print("Bot with Pinned Messages & User Mention Running...")
+print("Bot Running (Only UPI Mode)...")
 app.run()
