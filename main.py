@@ -12,6 +12,7 @@ ADMIN_ID = 8217013403
 UPI_ID = "the.luckyxrajakumar@fam"  # Sirf UPI ID yahan dalein
 
 # Images
+# Agar QR Code hatana hai to is URL ko empty chhod dein ya wahi rehne dein
 QR_IMAGE_URL = "https://files.catbox.moe/waawkz.jpg" 
 START_IMAGE_URL = "https://files.catbox.moe/8ietvv.jpg"
 
@@ -33,16 +34,12 @@ DESC_OTP = "• Activation via Mobile Number & OTP.\n• 100% Secure & Trusted."
 DESC_INVITE = "• Subscription activated on your Email.\n• We will send an invite link."
 DESC_IDPASS = "• We will provide Email & Password.\n• Login and enjoy."
 
-# --- 📂 SPECIAL FOLDERS (Groups) ---
+# --- 📂 SPECIAL FOLDERS (Sirf "Double" wale items yahan dalein) ---
+# Logic: Jiske 2 versions hain (jaise Gemini), unka folder banega.
 FOLDERS = {
     "grp_gemini": {
         "name": "🤖 Gemini AI (Versions) 📂",
-        "items": ["gemini", "gemini_pro", "gemini_ultra"] 
-    },
-    # NEW: Hotstar ka Folder banaya hai taki dono alag dikhen
-    "grp_hotstar": {
-        "name": "🎬 Hotstar Plans 📂",
-        "items": ["hotstar_super", "hotstar_prem"]
+        "items": ["gemini", "gemini_pro"] 
     }
 }
 
@@ -55,7 +52,7 @@ DRAMA_APPS = {
 
 # --- 🛒 FULL PRODUCT LIST ---
 SERVICES = {
-    # --- GEMINI VERSIONS ---
+    # --- GEMINI VERSIONS (Folder me jayenge) ---
     "gemini": {
         "name": "Gemini Advanced (Invite)",
         "type": "invite",
@@ -68,37 +65,21 @@ SERVICES = {
         "desc": f"🤖 **Gemini Pro (Account)**\n\n{DESC_IDPASS}",
         "plans": [{"id": "1m", "label": "1 Month", "price": 99}]
     },
-    "gemini_ultra": {
-        "name": "Google AI Ultra",
-        "type": "invite", 
-        "desc": f"🤖 **Google AI Ultra (2TB)**\n\n{DESC_INVITE}",
-        "plans": [{"id": "1m", "label": "1 Month", "price": 999}]
-    },
 
-    # --- HOTSTAR VERSIONS (Folder me jayenge) ---
-    "hotstar_super": {
-        "name": "Hotstar Super (Ads)",
+    # --- OTHER APPS (Direct List me dikhenge) ---
+    "hotstar": {
+        "name": "Hotstar Super",
         "type": "otp",
-        "desc": f"⚡️ **Hotstar Super**\n• Full HD Quality\n• 2 Devices Logged in\n• Contains Ads\n\n{DESC_OTP}",
-        "plans": [{"id": "sup_1m", "label": "1 Month", "price": 60}]
+        "desc": f"🎬 **Hotstar Plans**\n\n{DESC_OTP}",
+        "plans": [{"id": "sup_1m", "label": "Super 1 Month", "price": 60}, {"id": "prem_1m", "label": "Premium 1 Month", "price": 99}]
     },
-    "hotstar_prem": {
-        "name": "Hotstar Premium (Ad-Free)",
-        "type": "otp",
-        "desc": f"👑 **Hotstar Premium**\n• 4K Quality (UHD)\n• 4 Devices Logged in\n• No Ads\n\n{DESC_OTP}",
-        "plans": [
-            {"id": "prem_1m", "label": "1 Month", "price": 79},
-            {"id": "prem_3m", "label": "3 Months", "price": 199}
-        ]
-    },
-
-    # --- OTHER APPS ---
     "sonyliv": {
         "name": "SonyLIV Premium",
         "type": "otp",
         "desc": f"📺 **SonyLIV Premium**\n\n{DESC_OTP}",
         "plans": [{"id": "1m", "label": "1 Month", "price": 60}]
     },
+    # Spotify removed here
     "canva": {
         "name": "Canva Premium",
         "type": "invite",
@@ -184,7 +165,7 @@ def get_start_keyboard():
 def get_main_shop_keyboard():
     buttons = [[InlineKeyboardButton("🎬 Short Drama Apps 📂", callback_data="open_drama")]]
     
-    # 1. FOLDERS (Gemini & Hotstar will appear here)
+    # 1. FOLDERS (Double Versions)
     folder_keys = list(FOLDERS.keys())
     items_in_folders = []
     
@@ -258,7 +239,7 @@ async def callbacks(client, callback: CallbackQuery):
                 btns.append([InlineKeyboardButton(SERVICES[item_key]["name"], callback_data=f"srv|{item_key}")])
             
         btns.append([InlineKeyboardButton("🔙 Back to Store", callback_data="open_shop")])
-        await callback.message.edit_caption(f"📂 **{folder['name']}**\n\nSelect your plan type:", reply_markup=InlineKeyboardMarkup(btns))
+        await callback.message.edit_caption(f"📂 **{folder['name']}**\n\nSelect specific version:", reply_markup=InlineKeyboardMarkup(btns))
 
     # --- SERVICE CLICK ---
     elif data.startswith("srv|"):
@@ -283,7 +264,7 @@ async def callbacks(client, callback: CallbackQuery):
         btns.append([back_btn])
         await callback.message.edit_caption(f"**{srv['name']}**\n\n{srv['desc']}\n\n👇 **Select duration:**", reply_markup=InlineKeyboardMarkup(btns))
 
-    # --- PAYMENT PAGE ---
+    # --- PAYMENT PAGE (UPDATED - ONLY UPI) ---
     elif data.startswith("pay|") or data.startswith("payshort|"):
         is_short = "payshort" in data
         key = data.split("|")[1]
@@ -385,7 +366,7 @@ async def handle_msg(client, message):
         
         # SAVE PROOF & MENTION (For Clickable Name)
         state["pid_proof"] = message.photo.file_id
-        state["mention"] = message.from_user.mention
+        state["mention"] = message.from_user.mention # Yeh user ka naam link k sath save karega
         state["step"] = ST_UTR
         
         await message.reply("📝 **Screenshot Received.**\n\nNow please type the **UTR / Transaction ID**:")
@@ -448,6 +429,7 @@ async def send_proof_to_admin(client, uid, state):
         label = plan["label"]
         srv_type = srv["type"]
     
+    # Use the saved 'mention' (Clickable Name)
     user_link = state.get("mention", f"User {uid}")
 
     caption = (
@@ -463,16 +445,19 @@ async def send_proof_to_admin(client, uid, state):
     if srv_type == "invite":
         caption += f"\n📧 **Email:** `{state.get('email', 'N/A')}`"
         btns.append([InlineKeyboardButton("✅ Invite Sent (Close Order)", callback_data=f"adm_inv|{uid}")])
+    
     elif srv_type == "otp":
         btns.append([InlineKeyboardButton("✅ Approve (Ask Number)", callback_data=f"adm_otp|{uid}")])
+    
     else: # std
         btns.append([InlineKeyboardButton("✅ Approve (Send Creds)", callback_data=f"adm_std|{uid}")])
     
     btns.append([InlineKeyboardButton("❌ Reject Payment", callback_data=f"adm_rej|{uid}")])
 
+    # Send Photo and PIN IT
     sent_msg = await client.send_photo(ADMIN_ID, state["pid_proof"], caption=caption, reply_markup=InlineKeyboardMarkup(btns))
     try:
-        await sent_msg.pin()
+        await sent_msg.pin() # Auto-Pin for Admin
     except:
         pass
 
