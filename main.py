@@ -14,7 +14,7 @@ BOT_TOKEN = "8210115470:AAFTcOnNUFj--fz2XVoYiLpJMd0ttgOlnO4"
 MONGO_URL = "mongodb+srv://Silent:StoreMongo@cluster0.wrk7k01.mongodb.net/?appName=Cluster0" 
 
 # ⚠️ OWNER ID
-OWNER_ID = 8217013403
+OWNER_ID = 7833432581
 
 # Default Fallback Values
 DEFAULT_UPI = "gulammohiuddin11@naviaxis"
