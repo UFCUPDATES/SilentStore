@@ -13,16 +13,23 @@ BOT_TOKEN = "8210115470:AAFTcOnNUFj--fz2XVoYiLpJMd0ttgOlnO4"
 # ⚠️ Apni MongoDB URL yahan dalein
 MONGO_URL = "mongodb+srv://bsdk:betichod@cluster0.fgj1r9z.mongodb.net/?retryWrites=true&w=majority" 
 
-# ⚠️ OWNER ID (Aapki ID - Isse remove nahi kiya ja sakta)
+# ⚠️ OWNER ID
 OWNER_ID = 8217013403
 
 # Default Fallback Values
-DEFAULT_UPI = "gulammohiuddin11@naviaxis"
-DEFAULT_QR = "https://files.catbox.moe/avu8mw.jpg" 
+DEFAULT_UPI = "the.luckyxrajakumar@fam"
+DEFAULT_QR = "https://files.catbox.moe/waawkz.jpg" 
 DEFAULT_START_IMG = "https://files.catbox.moe/8ietvv.jpg"
 DEFAULT_BTN_TEXT = "🛒 Browse Store"
 
-# Default Channel Post Template
+# Text Templates
+DEFAULT_START_TEXT = (
+    "Hey, **{name}**\n\n"
+    "🌟 **Welcome to Silent Official Store!**\n"
+    "💳 Securely make payments using UPI!\n\n"
+    "👇 **Click below to explore:**"
+)
+
 DEFAULT_CHANNEL_TEMPLATE = (
     "✅ **Verified Purchase!**\n\n"
     "🛒 Item: {item}\n"
@@ -35,6 +42,7 @@ DEFAULT_CHANNEL_TEMPLATE = (
 mongo_client = AsyncIOMotorClient(MONGO_URL)
 db = mongo_client["SilentStoreDB"]
 col_services = db["services_data"]
+col_drama = db["drama_data"]
 col_settings = db["settings_data"]
 col_users = db["users_list"]
 
@@ -43,10 +51,11 @@ app = Client("SilentStore", api_id=API_ID, api_hash=API_HASH, bot_token=BOT_TOKE
 # --- MEMORY & STATES ---
 USER_STATE = {}
 SERVICES = {} 
+DRAMA_APPS = {}
 SETTINGS = {}
 ADMIN_LIST = [OWNER_ID]
 
-# Steps Tracking
+# Steps
 ST_PHOTO = 1       
 ST_UTR = 2         
 ST_WAIT_EMAIL = 3  
@@ -66,6 +75,12 @@ ST_BROADCAST = 30
 ST_SET_IMAGE = 40 
 ST_EDIT_CHANNEL_TEMPLATE = 50 
 
+# Drama Edit States
+ST_ADD_DRAMA_NAME = 60
+ST_ADD_DRAMA_PLAN_LABEL = 61
+ST_ADD_DRAMA_PLAN_PRICE = 62
+ST_EDIT_DRAMA_INPUT = 63
+
 # Admin Hosted OTP States
 ST_ADMIN_GIVE_NUM = 7  
 ST_ADMIN_GIVE_OTP = 8  
@@ -80,53 +95,58 @@ DESC_HOTSTAR_PREM = (
     "• **Instant Access:** We give you the code, and you start watching! 🍿"
 )
 
-# --- 📂 FOLDERS ---
-FOLDERS = {
-    "grp_hotstar": {
-        "name": "🎬 Hotstar Plans 📂",
-        "items": ["hotstar_super", "hotstar_prem"]
-    }
-}
-
-# --- 📂 SHORT DRAMA APPS ---
-DRAMA_APPS = {
-    "quicktv": {"name": "Quick TV", "price": 139},
-    "kukutv": {"name": "Kuku TV", "price": 139},
-    "dash": {"name": "Dash Reels", "price": 139}
-}
-
-# --- 🛒 DEFAULT SERVICES ---
+# --- FULL SERVICE LIST (Kuch bhi delete nahi kiya) ---
 DEFAULT_SERVICES_LIST = {
     # Hotstar
     "hotstar_super": { "name": "Hotstar Super", "type": "otp", "desc": DESC_OTP, "plans": [{"id": "sup_1m", "label": "1 Month", "price": 60}]},
     "hotstar_prem": { "name": "Hotstar Premium", "type": "admin_otp", "desc": DESC_HOTSTAR_PREM, "plans": [{"id": "prem_1m", "label": "1 Month", "price": 79}, {"id": "prem_3m", "label": "3 Months", "price": 199}]},
-    # Other Apps
+    
+    # Entertainment
     "sonyliv": { "name": "SonyLIV Premium", "type": "otp", "desc": DESC_OTP, "plans": [{"id": "1m", "label": "1 Month", "price": 60}]},
     "zee5": { "name": "Zee5 Premium", "type": "otp", "desc": DESC_OTP, "plans": [{"id": "1y", "label": "1 Year", "price": 199}]},
     "appletv": { "name": "Apple Tv", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 399}]},
+    "prime": { "name": "Prime Video", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 49}]},
+    "yt_prem": { "name": "YouTube Premium", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 29}]},
+    "crunchyroll": { "name": "Crunchyroll", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 49}, {"id": "3m", "label": "3 Month", "price": 99}, {"id": "6m", "label": "6 Month", "price": 149}, {"id": "12m", "label": "12 Month", "price": 199}]},
+    "times_prime": { "name": "Times Prime", "type": "otp", "desc": DESC_OTP, "plans": [{"id": "1y", "label": "1 Year", "price": 199}]},
+
+    # Productivity / AI
     "canva": { "name": "Canva Premium", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 25}, {"id": "3m", "label": "3 Month", "price": 50}, {"id": "6m", "label": "6 Month", "price": 75}, {"id": "12m", "label": "12 Month", "price": 100}]},
     "gemini": { "name": "Gemini AI", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 35}]},
     "google_ultra": { "name": "Google AI Ultra", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 999}]},
+    "gemini_pro": { "name": "Gemini Pro Full", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 99}]},
+    "chatgpt": { "name": "ChatGpt", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 149}]},
+    "google_one": { "name": "Google One", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 49}]},
+    "ms365": { "name": "Microsoft 365", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "life", "label": "Lifetime", "price": 499}]},
+    "adobe": { "name": "Adobe Creative Cloud", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 499}]},
+
+    # Tools / VPN / Music
     "coursera": { "name": "Coursera Plus", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1y", "label": "1 Year", "price": 1299}]},
     "apple_music": { "name": "Apple Music", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "6m", "label": "6 Months", "price": 399}]},
     "linkedin": { "name": "LinkedIn Career", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "6m", "label": "6 Months", "price": 299}]},
     "capcut": { "name": "CapCut Pro", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 299}]},
     "proton": { "name": "Proton VPN", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 299}]},
-    "prime": { "name": "Prime Video", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 49}]},
-    "yt_prem": { "name": "YouTube Premium", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 29}]},
-    "adobe": { "name": "Adobe Creative Cloud", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 499}]},
-    "ms365": { "name": "Microsoft 365", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "life", "label": "Lifetime", "price": 499}]},
-    "gemini_pro": { "name": "Gemini Pro Full", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 99}]},
-    "google_one": { "name": "Google One", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 49}]},
-    "times_prime": { "name": "Times Prime", "type": "otp", "desc": DESC_OTP, "plans": [{"id": "1y", "label": "1 Year", "price": 199}]},
-    "chatgpt": { "name": "ChatGpt", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 149}]},
     "surfshark": { "name": "Surfshark VPN", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 69}]},
     "octohide": { "name": "Octohide VPN", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 59}]},
-    "crunchyroll": { "name": "Crunchyroll", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 49}, {"id": "3m", "label": "3 Month", "price": 99}, {"id": "6m", "label": "6 Month", "price": 149}, {"id": "12m", "label": "12 Month", "price": 199}]},
     "duolingo": { "name": "Duolingo (Super)", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1y", "label": "1 Year", "price": 799}]}
 }
 
-# --- DEFAULT SETTINGS ---
+# --- DRAMA APPS (With Plans) ---
+DEFAULT_DRAMA_APPS = {
+    "quicktv": {
+        "name": "Quick TV", 
+        "plans": [{"id": "life", "label": "Lifetime", "price": 139}]
+    },
+    "kukutv": {
+        "name": "Kuku TV", 
+        "plans": [{"id": "life", "label": "Lifetime", "price": 139}]
+    },
+    "dash": {
+        "name": "Dash Reels", 
+        "plans": [{"id": "life", "label": "Lifetime", "price": 139}]
+    }
+}
+
 DEFAULT_SETTINGS = {
     "terms": "📜 **Terms of Service**\n\n1. No Refunds after delivery.\n2. Order processing takes 10-30 mins.",
     "help": "🆘 **Help & Support**\n\nContact Admin for support.",
@@ -140,15 +160,19 @@ DEFAULT_SETTINGS = {
     "start_btn_text": DEFAULT_BTN_TEXT,
     "proof_channel": None,
     "channel_template": DEFAULT_CHANNEL_TEMPLATE,
+    "start_text": DEFAULT_START_TEXT,
     "btn1_text": "📢 Join Channel",
-    "btn1_url": "https://t.me/telegram",
+    "btn1_url": "https://t.me/",
     "btn2_text": "💬 Support Group",
-    "btn2_url": "https://t.me/telegram"
+    "btn2_url": "https://t.me/"
 }
 
 # --- DB HELPERS ---
 async def save_services_to_db(data):
     await col_services.update_one({"_id": "main_store"}, {"$set": {"data": data}}, upsert=True)
+
+async def save_drama_to_db(data):
+    await col_drama.update_one({"_id": "drama_store"}, {"$set": {"data": data}}, upsert=True)
 
 async def save_settings_to_db(data):
     global ADMIN_LIST
@@ -164,8 +188,6 @@ async def get_total_users():
 # --- KEYBOARDS ---
 def get_start_keyboard():
     btn_txt = SETTINGS.get("start_btn_text", DEFAULT_BTN_TEXT)
-    
-    # Extra Buttons (Dynamic)
     b1_txt = SETTINGS.get("btn1_text", "📢 Channel")
     b1_url = SETTINGS.get("btn1_url", "https://t.me/")
     b2_txt = SETTINGS.get("btn2_text", "💬 Group")
@@ -175,7 +197,7 @@ def get_start_keyboard():
         [InlineKeyboardButton(btn_txt, callback_data="open_shop")],
         [InlineKeyboardButton("📋 Terms of Service", callback_data="terms")],
         [InlineKeyboardButton("📞 Contact", callback_data="contact"), InlineKeyboardButton("🆘 Help", callback_data="help")],
-        [InlineKeyboardButton(b1_txt, url=b1_url), InlineKeyboardButton(b2_txt, url=b2_url)] # New Row
+        [InlineKeyboardButton(b1_txt, url=b1_url), InlineKeyboardButton(b2_txt, url=b2_url)]
     ])
 
 def get_main_shop_keyboard():
@@ -195,15 +217,26 @@ def get_main_shop_keyboard():
 
 def get_drama_keyboard():
     btns = []
-    for key, data in DRAMA_APPS.items():
-        btns.append([InlineKeyboardButton(f"{data['name']} - ₹{data['price']}", callback_data=f"payshort|{key}")])
+    # Dynamic Drama Apps
+    all_keys = list(DRAMA_APPS.keys())
+    for i in range(0, len(all_keys), 2):
+        row = []
+        k1 = all_keys[i]
+        name1 = DRAMA_APPS[k1]["name"]
+        row.append(InlineKeyboardButton(name1, callback_data=f"drm_srv|{k1}"))
+        if i + 1 < len(all_keys):
+            k2 = all_keys[i+1]
+            name2 = DRAMA_APPS[k2]["name"]
+            row.append(InlineKeyboardButton(name2, callback_data=f"drm_srv|{k2}"))
+        btns.append(row)
+        
     btns.append([InlineKeyboardButton("🔙 Back to Store", callback_data="open_shop")])
     return InlineKeyboardMarkup(btns)
 
 def get_admin_dashboard():
     m_text = "🟢 Maint: OFF" if not SETTINGS.get("maintenance") else "🔴 Maint: ON"
     btns = [
-        [InlineKeyboardButton("➕ Add New Service", callback_data="add_service")],
+        [InlineKeyboardButton("➕ Add Service", callback_data="add_service"), InlineKeyboardButton("🎬 Manage Drama", callback_data="manage_drama")],
         [InlineKeyboardButton("⚙️ Website Settings", callback_data="edit_settings")],
         [InlineKeyboardButton("📢 Broadcast", callback_data="broadcast_msg"), InlineKeyboardButton(m_text, callback_data="toggle_maint")]
     ]
@@ -222,7 +255,7 @@ def get_admin_dashboard():
 # --- ADMIN COMMANDS ---
 @app.on_message(filters.command("id"))
 async def show_id(client, message):
-    await message.reply(f"🆔 **Your User ID:** `{message.from_user.id}`\n(Chat ID: `{message.chat.id}`)")
+    await message.reply(f"🆔 **Your User ID:** `{message.from_user.id}`")
 
 @app.on_message(filters.command("addadmin") & filters.user(OWNER_ID))
 async def add_admin_cmd(client, message):
@@ -264,11 +297,15 @@ async def start(client, message):
     if SETTINGS.get("maintenance") and uid not in ADMIN_LIST:
         await message.reply("🚧 **Store Closed for Maintenance.**")
         return
+    
     start_img = SETTINGS.get("start_image", DEFAULT_START_IMG)
+    raw_text = SETTINGS.get("start_text", DEFAULT_START_TEXT)
+    final_text = raw_text.replace("{name}", message.from_user.first_name).replace("{mention}", message.from_user.mention)
+
     try:
-        await message.reply_photo(start_img, caption=f"Hey, **{message.from_user.first_name}**\n\n🌟 **Welcome to Silent Official Store!**", reply_markup=get_start_keyboard())
+        await message.reply_photo(start_img, caption=final_text, reply_markup=get_start_keyboard())
     except:
-        await message.reply_photo(DEFAULT_START_IMG, caption="Welcome!", reply_markup=get_start_keyboard())
+        await message.reply_photo(DEFAULT_START_IMG, caption=final_text, reply_markup=get_start_keyboard())
 
 @app.on_message(filters.command("admin"))
 async def admin_panel_cmd(client, message):
@@ -320,10 +357,12 @@ async def callbacks(client, callback: CallbackQuery):
     # --- GENERAL ---
     if data == "main_menu":
         start_img = SETTINGS.get("start_image", DEFAULT_START_IMG)
-        try: await callback.message.edit_media(InputMediaPhoto(start_img, caption="🌟 **Welcome Back!**"), reply_markup=get_start_keyboard())
+        raw_text = SETTINGS.get("start_text", DEFAULT_START_TEXT)
+        final_text = raw_text.replace("{name}", callback.from_user.first_name).replace("{mention}", callback.from_user.mention)
+        try: await callback.message.edit_media(InputMediaPhoto(start_img, caption=final_text), reply_markup=get_start_keyboard())
         except: 
             await callback.message.delete()
-            await client.send_photo(uid, start_img, caption="🌟 **Welcome Back!**", reply_markup=get_start_keyboard())
+            await client.send_photo(uid, start_img, caption=final_text, reply_markup=get_start_keyboard())
 
     elif data == "open_shop":
         await callback.message.edit_caption("🛒 **Silent Store**\nSelect a service below:", reply_markup=get_main_shop_keyboard())
@@ -342,6 +381,72 @@ async def callbacks(client, callback: CallbackQuery):
             await callback.message.edit_reply_markup(get_admin_dashboard())
             return
 
+        # --- DRAMA MANAGEMENT ---
+        elif data == "manage_drama":
+            btns = [[InlineKeyboardButton("➕ Add Drama App", callback_data="add_drama")]]
+            for k, v in DRAMA_APPS.items():
+                btns.append([
+                    InlineKeyboardButton(f"✏️ {v['name']}", callback_data=f"ed_drama|{k}")
+                ])
+            btns.append([InlineKeyboardButton("🔙 Back", callback_data="adm_back")])
+            await callback.message.edit_text("🎬 **Manage Drama Apps**", reply_markup=InlineKeyboardMarkup(btns))
+            return
+
+        elif data == "add_drama":
+            USER_STATE[uid] = {"step": ST_ADD_DRAMA_NAME}
+            await callback.message.edit_text("✍️ **Enter App Name:**\n(e.g. Pocket FM)", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="cancel_edit")]]))
+            return
+
+        elif data.startswith("ed_drama|"):
+            key = data.split("|")[1]
+            if key not in DRAMA_APPS: return
+            
+            btns = [
+                [InlineKeyboardButton("✏️ Name", callback_data=f"ed_dfield|{key}|name")],
+                [InlineKeyboardButton("➕ Add Plan", callback_data=f"add_dplan|{key}")]
+            ]
+            for plan in DRAMA_APPS[key]["plans"]:
+                btns.append([InlineKeyboardButton(f"🗑 Del: {plan['label']} (₹{plan['price']})", callback_data=f"del_dplan|{key}|{plan['id']}")])
+            
+            btns.append([InlineKeyboardButton("🗑 DELETE APP", callback_data=f"del_drama|{key}")])
+            btns.append([InlineKeyboardButton("🔙 Back", callback_data="manage_drama")])
+            
+            await callback.message.edit_text(f"🎬 **Editing:** {DRAMA_APPS[key]['name']}", reply_markup=InlineKeyboardMarkup(btns))
+            return
+
+        elif data.startswith("ed_dfield|"):
+            _, key, field = data.split("|")
+            USER_STATE[uid] = {"step": ST_EDIT_DRAMA_INPUT, "key": key, "field": field}
+            await callback.message.edit_text(f"✍️ **Enter New {field}:**", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="cancel_edit")]]))
+            return
+
+        elif data.startswith("add_dplan|"):
+            key = data.split("|")[1]
+            USER_STATE[uid] = {"step": ST_ADD_DRAMA_PLAN_LABEL, "key": key}
+            await callback.message.edit_text("✍️ **Enter Plan Name:**\n(e.g. 1 Month)", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="cancel_edit")]]))
+            return
+
+        elif data.startswith("del_dplan|"):
+            _, key, plan_id = data.split("|")
+            DRAMA_APPS[key]["plans"] = [p for p in DRAMA_APPS[key]["plans"] if p["id"] != plan_id]
+            await save_drama_to_db(DRAMA_APPS)
+            await callback.answer("Plan Deleted", show_alert=True)
+            # Redirect back to edit
+            new_data = f"ed_drama|{key}"
+            callback.data = new_data 
+            await callbacks(client, callback)
+            return
+
+        elif data.startswith("del_drama|"):
+            key = data.split("|")[1]
+            if key in DRAMA_APPS:
+                del DRAMA_APPS[key]
+                await save_drama_to_db(DRAMA_APPS)
+                await callback.answer("Deleted", show_alert=True)
+                await callback.message.edit_text("✅ Deleted.", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🔙 Back", callback_data="manage_drama")]]))
+            return
+
+        # --- OTHER ADMIN FUNCS ---
         elif data == "broadcast_msg":
             USER_STATE[uid] = {"step": ST_BROADCAST}
             await callback.message.edit_text("📢 **Send Message to Broadcast:**", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="cancel_edit")]]))
@@ -351,8 +456,8 @@ async def callbacks(client, callback: CallbackQuery):
             btns = [
                 [InlineKeyboardButton("Terms", callback_data="ed_set|terms"), InlineKeyboardButton("Help", callback_data="ed_set|help")],
                 [InlineKeyboardButton("Contact", callback_data="ed_set|contact"), InlineKeyboardButton("Set UPI", callback_data="ed_set|upi_id")],
-                [InlineKeyboardButton("Btn Name", callback_data="ed_set|start_btn_text"), InlineKeyboardButton("Proof Channel ID", callback_data="ed_set|proof_channel")],
-                [InlineKeyboardButton("📝 Channel Template", callback_data="ed_set|channel_template")], 
+                [InlineKeyboardButton("Btn Name", callback_data="ed_set|start_btn_text"), InlineKeyboardButton("Channel ID", callback_data="ed_set|proof_channel")],
+                [InlineKeyboardButton("📝 Start Text", callback_data="ed_set|start_text"), InlineKeyboardButton("📝 Channel Template", callback_data="ed_set|channel_template")], 
                 [InlineKeyboardButton("Btn 1 Name", callback_data="ed_set|btn1_text"), InlineKeyboardButton("Btn 1 URL", callback_data="ed_set|btn1_url")],
                 [InlineKeyboardButton("Btn 2 Name", callback_data="ed_set|btn2_text"), InlineKeyboardButton("Btn 2 URL", callback_data="ed_set|btn2_url")],
                 [InlineKeyboardButton("Start Image", callback_data="set_img|start_image"), InlineKeyboardButton("QR Image", callback_data="set_img|qr_image")],
@@ -371,15 +476,11 @@ async def callbacks(client, callback: CallbackQuery):
             key = data.split("|")[1]
             if key == "channel_template":
                 USER_STATE[uid] = {"step": ST_EDIT_CHANNEL_TEMPLATE}
-                txt = (
-                    "📝 **Edit Channel Post Template**\n\n"
-                    "Available Variables:\n"
-                    "`{item}` - Service Name\n"
-                    "`{plan}` - Plan Name\n"
-                    "`{price}` - Price\n"
-                    "`{bot_username}` - Bot Username\n\n"
-                    "👇 **Send new template:**"
-                )
+                txt = "📝 **Edit Channel Template**\nVariables: `{item}`, `{plan}`, `{price}`, `{bot_username}`\n👇 Send new template:"
+                await callback.message.edit_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="cancel_edit")]]))
+            elif key == "start_text":
+                USER_STATE[uid] = {"step": ST_EDIT_SETTING_TEXT, "key": key}
+                txt = "📝 **Edit Start Text**\nVariables: `{name}`, `{mention}`\n👇 Send new text:"
                 await callback.message.edit_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cancel", callback_data="cancel_edit")]]))
             else:
                 USER_STATE[uid] = {"step": ST_EDIT_SETTING_TEXT, "key": key}
@@ -445,19 +546,12 @@ async def callbacks(client, callback: CallbackQuery):
             _, key, plan_id = data.split("|")
             SERVICES[key]["plans"] = [p for p in SERVICES[key]["plans"] if p["id"] != plan_id]
             await save_services_to_db(SERVICES)
-            
-            # REFRESH MENU
+            # Refresh Menu Logic
             srv = SERVICES[key]
-            btns = [
-                [InlineKeyboardButton(f"✏️ Name", callback_data=f"ed_field|{key}|name"), InlineKeyboardButton(f"📝 Desc", callback_data=f"ed_field|{key}|desc")],
-                [InlineKeyboardButton("➕ Add Plan", callback_data=f"add_plan|{key}")]
-            ]
-            for plan in srv["plans"]:
-                btns.append([InlineKeyboardButton(f"🗑 Del: {plan['label']} (₹{plan['price']})", callback_data=f"del_plan|{key}|{plan['id']}")])
-            
+            btns = [[InlineKeyboardButton(f"✏️ Name", callback_data=f"ed_field|{key}|name"), InlineKeyboardButton(f"📝 Desc", callback_data=f"ed_field|{key}|desc")], [InlineKeyboardButton("➕ Add Plan", callback_data=f"add_plan|{key}")]]
+            for plan in srv["plans"]: btns.append([InlineKeyboardButton(f"🗑 Del: {plan['label']} (₹{plan['price']})", callback_data=f"del_plan|{key}|{plan['id']}")])
             btns.append([InlineKeyboardButton("🗑 DELETE SERVICE", callback_data=f"del_srv|{key}")])
             btns.append([InlineKeyboardButton("🔙 Back", callback_data="adm_back")])
-            
             await callback.message.edit_text(f"🔧 **Editing:** {srv['name']}", reply_markup=InlineKeyboardMarkup(btns))
             await callback.answer("Deleted", show_alert=True)
             return
@@ -483,32 +577,53 @@ async def callbacks(client, callback: CallbackQuery):
         btns.append([InlineKeyboardButton("🔙 Back", callback_data="open_shop")])
         await callback.message.edit_caption(f"**{srv['name']}**\n\n{srv['desc']}\n\n👇 **Select duration:**", reply_markup=InlineKeyboardMarkup(btns))
 
-    elif data.startswith("pay|") or data.startswith("payshort|"):
-        is_short = "payshort" in data
+    # --- DRAMA SERVICE CLICK (User) ---
+    elif data.startswith("drm_srv|"):
         key = data.split("|")[1]
-        if is_short:
-            name = DRAMA_APPS[key]["name"]
-            price = DRAMA_APPS[key]["price"]
-            label = "Lifetime"
-            plan_id = "short"
-        else:
-            plan_id = data.split("|")[2]
+        if key not in DRAMA_APPS:
+             await callback.answer("App Removed", show_alert=True)
+             return
+        drm = DRAMA_APPS[key]
+        if not drm.get("plans"):
+             await callback.answer("No plans available", show_alert=True)
+             return
+        btns = []
+        for plan in drm["plans"]:
+            btns.append([InlineKeyboardButton(f"⏱ {plan['label']} - ₹{plan['price']}", callback_data=f"pay|{key}|{plan['id']}")])
+        btns.append([InlineKeyboardButton("🔙 Back", callback_data="open_drama")])
+        await callback.message.edit_caption(f"**{drm['name']}**\n\nEnjoy premium content!\n\n👇 **Select Plan:**", reply_markup=InlineKeyboardMarkup(btns))
+
+    elif data.startswith("pay|"):
+        key = data.split("|")[1]
+        plan_id = data.split("|")[2]
+        
+        # Check Services
+        if key in SERVICES:
             srv = SERVICES[key]
-            try:
-                plan = next(p for p in srv["plans"] if p["id"] == plan_id)
-                name = srv["name"]
-                price = plan["price"]
-                label = plan["label"]
-            except:
-                await callback.answer("Plan Error", show_alert=True)
-                return
+            try: plan = next(p for p in srv["plans"] if p["id"] == plan_id)
+            except: return await callback.answer("Plan Not Found", show_alert=True)
+            name = srv["name"]
+            price = plan["price"]
+            label = plan["label"]
+            srv_type = srv["type"]
+        # Check Drama
+        elif key in DRAMA_APPS:
+            drm = DRAMA_APPS[key]
+            try: plan = next(p for p in drm["plans"] if p["id"] == plan_id)
+            except: return await callback.answer("Plan Not Found", show_alert=True)
+            name = drm["name"]
+            price = plan["price"]
+            label = plan["label"]
+            srv_type = "std" # Drama is usually std login
+        else:
+            return await callback.answer("Item Unavailable", show_alert=True)
 
         upi_val = SETTINGS.get("upi_id", DEFAULT_UPI)
         qr_img = SETTINGS.get("qr_image", DEFAULT_QR)
         
         text = (f"💳 **Place Your Order**\n\nService: **{name}**\nPlan: **{label}**\nAmount: **₹{price}**\nOrder ID: `SILENT{uid}X{plan_id}`\n\n⏰ Pay within 10 mins.\n👇 **Pay via UPI:**\n`{upi_val}`")
-        USER_STATE[uid] = {"step": ST_PHOTO, "key": key, "is_short": is_short, "plan_id": plan_id}
-        btns = InlineKeyboardMarkup([[InlineKeyboardButton("✅ Submit Proof", callback_data="ask_proof")],[InlineKeyboardButton("🔙 Back", callback_data="open_drama" if is_short else f"srv|{key}")]])
+        USER_STATE[uid] = {"step": ST_PHOTO, "key": key, "plan_id": plan_id}
+        btns = InlineKeyboardMarkup([[InlineKeyboardButton("✅ Submit Proof", callback_data="ask_proof")],[InlineKeyboardButton("🔙 Back", callback_data="open_shop")]])
         try: await callback.message.edit_media(InputMediaPhoto(qr_img, caption=text), reply_markup=btns)
         except: await callback.message.edit_media(InputMediaPhoto(DEFAULT_QR, caption=text), reply_markup=btns)
 
@@ -540,26 +655,16 @@ async def callbacks(client, callback: CallbackQuery):
             if proof_channel:
                 try:
                     orig_caption = callback.message.caption or ""
-                    item_val = "Unknown"
-                    plan_val = "Unknown"
-                    price_val = "Unknown"
-                    
+                    item_val = "Unknown"; plan_val = "Unknown"; price_val = "Unknown"
                     for line in orig_caption.split("\n"):
                         if "🛒" in line: item_val = line.split(":", 1)[1].strip()
                         if "📅" in line: plan_val = line.split(":", 1)[1].strip()
                         if "💰" in line: price_val = line.split(":", 1)[1].strip()
 
                     template = SETTINGS.get("channel_template", DEFAULT_CHANNEL_TEMPLATE)
-                    final_caption = template.format(
-                        item=item_val,
-                        plan=plan_val,
-                        price=price_val,
-                        bot_username=app.me.username
-                    )
-                    
+                    final_caption = template.format(item=item_val, plan=plan_val, price=price_val, bot_username=app.me.username)
                     await client.copy_message(chat_id=int(proof_channel), from_chat_id=uid, message_id=callback.message.id, caption=final_caption)
-                except Exception as e:
-                    print(f"Channel Post Error: {e}")
+                except Exception as e: print(f"Channel Error: {e}")
 
         if action == "adm_inv":
             await client.send_message(target_uid, "✅ **Order Completed!**\nInvite Sent.")
@@ -596,11 +701,8 @@ async def handle_msg(client, message):
         step = state.get("step")
         
         if step == ST_SET_IMAGE:
-            if not message.photo:
-                await message.reply("⚠️ Send a photo.")
-                return
-            file_id = message.photo.file_id
-            SETTINGS[state["key"]] = file_id
+            if not message.photo: return await message.reply("⚠️ Photo needed.")
+            SETTINGS[state["key"]] = message.photo.file_id
             await save_settings_to_db(SETTINGS)
             del USER_STATE[uid]
             await message.reply("✅ Image Updated!", reply_markup=get_admin_dashboard())
@@ -647,14 +749,14 @@ async def handle_msg(client, message):
             SETTINGS["channel_template"] = message.text
             await save_settings_to_db(SETTINGS)
             del USER_STATE[uid]
-            await message.reply("✅ Template Saved!", reply_markup=get_admin_dashboard())
+            await message.reply("✅ Saved!", reply_markup=get_admin_dashboard())
             return
 
         if step == ST_EDIT_SETTING_TEXT:
             key = state["key"]
             if key == "proof_channel":
                 try: int(message.text)
-                except: return await message.reply("⚠️ Enter valid ID (e.g. -100123456)")
+                except: return await message.reply("⚠️ Invalid ID.")
             SETTINGS[key] = message.text
             await save_settings_to_db(SETTINGS)
             del USER_STATE[uid]
@@ -668,14 +770,52 @@ async def handle_msg(client, message):
             return
 
         if step == ST_ADD_PLAN_PRICE:
-            if not message.text.isdigit():
-                await message.reply("⚠️ Valid number required.")
-                return
+            if not message.text.isdigit(): return await message.reply("⚠️ Valid number required.")
             new_plan = {"id": uuid.uuid4().hex[:6], "label": state["label"], "price": int(message.text)}
             SERVICES[state["key"]]["plans"].append(new_plan)
             await save_services_to_db(SERVICES)
             del USER_STATE[uid]
             await message.reply("✅ Plan Added!", reply_markup=get_admin_dashboard())
+            return
+
+        # --- DRAMA MANAGEMENT ---
+        if step == ST_ADD_DRAMA_NAME:
+            USER_STATE[uid]["name"] = message.text
+            USER_STATE[uid]["step"] = ST_ADD_DRAMA_PLAN_LABEL
+            await message.reply("✍️ **Enter Plan Name:** (e.g. Lifetime)")
+            return
+
+        if step == ST_ADD_DRAMA_PLAN_LABEL:
+            USER_STATE[uid]["label"] = message.text
+            USER_STATE[uid]["step"] = ST_ADD_DRAMA_PLAN_PRICE
+            await message.reply("✍️ **Enter Price:**")
+            return
+
+        if step == ST_ADD_DRAMA_PLAN_PRICE:
+            if not message.text.isdigit(): return await message.reply("⚠️ Number only.")
+            new_key = f"drm_{uuid.uuid4().hex[:4]}"
+            # If Adding New Drama App
+            if "name" in state:
+                DRAMA_APPS[new_key] = {
+                    "name": state["name"], 
+                    "plans": [{"id": uuid.uuid4().hex[:6], "label": state["label"], "price": int(message.text)}]
+                }
+            # If Adding Plan to existing Drama
+            elif "key" in state:
+                key = state["key"]
+                DRAMA_APPS[key]["plans"].append({"id": uuid.uuid4().hex[:6], "label": state["label"], "price": int(message.text)})
+            
+            await save_drama_to_db(DRAMA_APPS)
+            del USER_STATE[uid]
+            await message.reply("✅ Drama Saved!", reply_markup=get_admin_dashboard())
+            return
+
+        if step == ST_EDIT_DRAMA_INPUT:
+            key = state["key"]
+            if state["field"] == "name": DRAMA_APPS[key]["name"] = message.text
+            await save_drama_to_db(DRAMA_APPS)
+            del USER_STATE[uid]
+            await message.reply("✅ Updated!", reply_markup=get_admin_dashboard())
             return
 
         if "target" in state:
@@ -706,10 +846,12 @@ async def handle_msg(client, message):
 
     if step == ST_UTR and message.text:
         state["utr"] = message.text
-        if state.get("is_short"):
-            srv_type = "std"
-        else:
-            srv_type = SERVICES[state["key"]]["type"]
+        key = state["key"]
+        
+        # Determine Service Type
+        if key in SERVICES: srv_type = SERVICES[key]["type"]
+        elif key in DRAMA_APPS: srv_type = "std" # Drama usually ID/Pass or simple login
+        else: srv_type = "std"
 
         if srv_type == "invite":
             state["step"] = ST_WAIT_EMAIL
@@ -743,13 +885,9 @@ async def handle_msg(client, message):
         return
 
 async def send_proof_to_admin(client, uid, state):
-    if state.get("is_short"):
-        name = DRAMA_APPS[state["key"]]["name"]
-        price = DRAMA_APPS[state["key"]]["price"]
-        label = "Lifetime"
-        srv_type = "std"
-    else:
-        srv = SERVICES[state["key"]]
+    key = state["key"]
+    if key in SERVICES:
+        srv = SERVICES[key]
         try:
             plan = next(p for p in srv["plans"] if p["id"] == state["plan_id"])
             name = srv["name"]
@@ -757,6 +895,16 @@ async def send_proof_to_admin(client, uid, state):
             label = plan["label"]
             srv_type = srv["type"]
         except: return
+    elif key in DRAMA_APPS:
+        drm = DRAMA_APPS[key]
+        try:
+            plan = next(p for p in drm["plans"] if p["id"] == state["plan_id"])
+            name = drm["name"]
+            price = plan["price"]
+            label = plan["label"]
+            srv_type = "std"
+        except: return
+    else: return
 
     user_link = state.get("mention", f"User {uid}")
     caption = (f"🚨 **NEW ORDER** 🚨\n👤 {user_link}\n🛒 {name}\n📅 {label}\n💰 ₹{price}\n🧾 `{state['utr']}`")
@@ -775,7 +923,7 @@ async def send_proof_to_admin(client, uid, state):
 
 # --- STARTUP ---
 async def main():
-    global SERVICES, SETTINGS, ADMIN_LIST
+    global SERVICES, SETTINGS, ADMIN_LIST, DRAMA_APPS
     await app.start()
     print("🔄 MongoDB Connecting...")
     
@@ -785,6 +933,12 @@ async def main():
         SERVICES = DEFAULT_SERVICES_LIST
         await col_services.insert_one({"_id": "main_store", "data": SERVICES})
     
+    doc_drama = await col_drama.find_one({"_id": "drama_store"})
+    if doc_drama: DRAMA_APPS = doc_drama["data"]
+    else:
+        DRAMA_APPS = DEFAULT_DRAMA_APPS
+        await col_drama.insert_one({"_id": "drama_store", "data": DRAMA_APPS})
+
     doc_set = await col_settings.find_one({"_id": "site_settings"})
     if doc_set: 
         SETTINGS = doc_set["data"]
