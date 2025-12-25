@@ -77,7 +77,7 @@ ST_EDIT_CHANNEL_TEMPLATE = 50
 
 # Drama Edit States
 ST_ADD_DRAMA_NAME = 60
-ST_ADD_DRAMA_DESC = 61  # New Step
+ST_ADD_DRAMA_DESC = 61  # New Step for Description
 ST_ADD_DRAMA_PLAN_LABEL = 62
 ST_ADD_DRAMA_PLAN_PRICE = 63
 ST_EDIT_DRAMA_INPUT = 64
@@ -107,6 +107,11 @@ DEFAULT_DRAMA_APPS = {
         "name": "Kuku TV", 
         "desc": "Premium Kuku TV Content.",
         "plans": [{"id": "life", "label": "Lifetime", "price": 139}]
+    },
+    "dash": {
+        "name": "Dash Reels", 
+        "desc": "Watch premium reels.",
+        "plans": [{"id": "life", "label": "Lifetime", "price": 139}]
     }
 }
 
@@ -119,23 +124,23 @@ DEFAULT_SERVICES_LIST = {
     "canva": { "name": "Canva Premium", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 25}, {"id": "3m", "label": "3 Month", "price": 50}, {"id": "6m", "label": "6 Month", "price": 75}, {"id": "12m", "label": "12 Month", "price": 100}]},
     "gemini": { "name": "Gemini AI", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 35}]},
     "google_ultra": { "name": "Google AI Ultra", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 999}]},
-    "gemini_pro": { "name": "Gemini Pro Full", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 99}]},
-    "chatgpt": { "name": "ChatGpt", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 149}]},
-    "google_one": { "name": "Google One", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 49}]},
-    "ms365": { "name": "Microsoft 365", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "life", "label": "Lifetime", "price": 499}]},
-    "adobe": { "name": "Adobe Creative Cloud", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 499}]},
     "coursera": { "name": "Coursera Plus", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1y", "label": "1 Year", "price": 1299}]},
     "apple_music": { "name": "Apple Music", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "6m", "label": "6 Months", "price": 399}]},
     "linkedin": { "name": "LinkedIn Career", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "6m", "label": "6 Months", "price": 299}]},
     "capcut": { "name": "CapCut Pro", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 299}]},
     "proton": { "name": "Proton VPN", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 299}]},
-    "surfshark": { "name": "Surfshark VPN", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 69}]},
-    "octohide": { "name": "Octohide VPN", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 59}]},
-    "duolingo": { "name": "Duolingo (Super)", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1y", "label": "1 Year", "price": 799}]},
-    "crunchyroll": { "name": "Crunchyroll", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 49}, {"id": "3m", "label": "3 Month", "price": 99}, {"id": "6m", "label": "6 Month", "price": 149}, {"id": "12m", "label": "12 Month", "price": 199}]},
     "prime": { "name": "Prime Video", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 49}]},
     "yt_prem": { "name": "YouTube Premium", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 29}]},
-    "times_prime": { "name": "Times Prime", "type": "otp", "desc": DESC_OTP, "plans": [{"id": "1y", "label": "1 Year", "price": 199}]}
+    "adobe": { "name": "Adobe Creative Cloud", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 499}]},
+    "ms365": { "name": "Microsoft 365", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "life", "label": "Lifetime", "price": 499}]},
+    "gemini_pro": { "name": "Gemini Pro Full", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 99}]},
+    "google_one": { "name": "Google One", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1m", "label": "1 Month", "price": 49}]},
+    "times_prime": { "name": "Times Prime", "type": "otp", "desc": DESC_OTP, "plans": [{"id": "1y", "label": "1 Year", "price": 199}]},
+    "chatgpt": { "name": "ChatGpt", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 149}]},
+    "surfshark": { "name": "Surfshark VPN", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 69}]},
+    "octohide": { "name": "Octohide VPN", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 59}]},
+    "crunchyroll": { "name": "Crunchyroll", "type": "std", "desc": DESC_IDPASS, "plans": [{"id": "1m", "label": "1 Month", "price": 49}, {"id": "3m", "label": "3 Month", "price": 99}, {"id": "6m", "label": "6 Month", "price": 149}, {"id": "12m", "label": "12 Month", "price": 199}]},
+    "duolingo": { "name": "Duolingo (Super)", "type": "invite", "desc": DESC_INVITE, "plans": [{"id": "1y", "label": "1 Year", "price": 799}]}
 }
 
 DEFAULT_SETTINGS = {
@@ -383,6 +388,7 @@ async def callbacks(client, callback: CallbackQuery):
             key = data.split("|")[1]
             if key not in DRAMA_APPS: return
             
+            # UPDATED EDIT MENU
             btns = [
                 [InlineKeyboardButton("✏️ Name", callback_data=f"ed_dfield|{key}|name"), InlineKeyboardButton("📝 Desc", callback_data=f"ed_dfield|{key}|desc")],
                 [InlineKeyboardButton("➕ Add Plan", callback_data=f"add_dplan|{key}")]
@@ -412,6 +418,7 @@ async def callbacks(client, callback: CallbackQuery):
             DRAMA_APPS[key]["plans"] = [p for p in DRAMA_APPS[key]["plans"] if p["id"] != plan_id]
             await save_drama_to_db(DRAMA_APPS)
             await callback.answer("Plan Deleted", show_alert=True)
+            # Redirect back to edit
             new_data = f"ed_drama|{key}"
             callback.data = new_data 
             await callbacks(client, callback)
@@ -740,13 +747,13 @@ async def handle_msg(client, message):
         # --- DRAMA MANAGEMENT ---
         if step == ST_ADD_DRAMA_NAME:
             USER_STATE[uid]["name"] = message.text
-            USER_STATE[uid]["step"] = ST_ADD_DRAMA_DESC
+            USER_STATE[uid]["step"] = ST_ADD_DRAMA_DESC # Ask Desc
             await message.reply("✍️ **Enter Description:**")
             return
 
         if step == ST_ADD_DRAMA_DESC:
             USER_STATE[uid]["desc"] = message.text
-            USER_STATE[uid]["step"] = ST_ADD_DRAMA_PLAN_LABEL
+            USER_STATE[uid]["step"] = ST_ADD_DRAMA_PLAN_LABEL # Ask Plan
             await message.reply("✍️ **Enter Plan Name:** (e.g. Lifetime)")
             return
 
@@ -760,13 +767,13 @@ async def handle_msg(client, message):
             if not message.text.isdigit(): return await message.reply("⚠️ Number only.")
             new_key = f"drm_{uuid.uuid4().hex[:4]}"
             
-            if "name" in state: # Adding New
+            if "name" in state: # Adding New Drama
                 DRAMA_APPS[new_key] = {
                     "name": state["name"], 
-                    "desc": state["desc"],
+                    "desc": state["desc"], # Save Desc
                     "plans": [{"id": uuid.uuid4().hex[:6], "label": state["label"], "price": int(message.text)}]
                 }
-            elif "key" in state: # Adding Plan
+            elif "key" in state: # Adding Plan to Existing
                 key = state["key"]
                 DRAMA_APPS[key]["plans"].append({"id": uuid.uuid4().hex[:6], "label": state["label"], "price": int(message.text)})
             
@@ -777,8 +784,9 @@ async def handle_msg(client, message):
 
         if step == ST_EDIT_DRAMA_INPUT:
             key = state["key"]
-            if state["field"] == "name": DRAMA_APPS[key]["name"] = message.text
-            elif state["field"] == "desc": DRAMA_APPS[key]["desc"] = message.text
+            field = state["field"]
+            if field == "name": DRAMA_APPS[key]["name"] = message.text
+            elif field == "desc": DRAMA_APPS[key]["desc"] = message.text # Save Edited Desc
             await save_drama_to_db(DRAMA_APPS)
             del USER_STATE[uid]
             await message.reply("✅ Updated!", reply_markup=get_admin_dashboard())
