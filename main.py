@@ -11,15 +11,15 @@ API_HASH = "ad0ff353206ea1ebce1ab8bfca9f3f7b"
 BOT_TOKEN = "8210115470:AAFTcOnNUFj--fz2XVoYiLpJMd0ttgOlnO4"
 
 # ⚠️ Apni MongoDB URL yahan dalein
-MONGO_URL = "mongodb+srv://bsdk:betichod@cluster0.fgj1r9z.mongodb.net/?retryWrites=true&w=majority" 
+MONGO_URL = "mongodb+srv://Silent:StoreMongo@cluster0.wrk7k01.mongodb.net/?appName=Cluster0" 
 
 # ⚠️ OWNER ID
 OWNER_ID = 8217013403
 
 # Default Fallback Values
-DEFAULT_UPI = "the.luckyxrajakumar@fam"
-DEFAULT_QR = "https://files.catbox.moe/waawkz.jpg" 
-DEFAULT_START_IMG = "https://files.catbox.moe/8ietvv.jpg"
+DEFAULT_UPI = "gulammohiuddin11@naviaxis"
+DEFAULT_QR = "https://files.catbox.moe/avu8mw.jpg" 
+DEFAULT_START_IMG = "https://files.catbox.moe/k4hm7h.jpg"
 DEFAULT_BTN_TEXT = "🛒 Browse Store"
 
 # Text Templates
