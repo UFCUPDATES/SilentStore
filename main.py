@@ -5,20 +5,17 @@ from pyrogram import Client, filters, idle
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery, InputMediaPhoto
 from motor.motor_asyncio import AsyncIOMotorClient
 
-# --- CONFIGURATION ---
-API_ID = 25609334
-API_HASH = "ad0ff353206ea1ebce1ab8bfca9f3f7b"
-BOT_TOKEN = "8210115470:AAFTcOnNUFj--fz2XVoYiLpJMd0ttgOlnO4"
-
-# ⚠️ Apni MongoDB URL yahan dalein
-MONGO_URL = "mongodb+srv://Silent:StoreMongo@cluster0.wrk7k01.mongodb.net/?appName=Cluster0" 
-
-# ⚠️ OWNER ID
-OWNER_ID = 7833432581
+# --- CONFIGURATION (HEROKU VARIABLES) ---
+# Ab yeh direct Heroku se uthayega. Code edit mat karna.
+API_ID = int(os.getenv("API_ID", "0"))
+API_HASH = os.getenv("API_HASH", "")
+BOT_TOKEN = os.getenv("BOT_TOKEN", "")
+MONGO_URL = os.getenv("MONGO_URL", "")
+OWNER_ID = int(os.getenv("OWNER_ID", "0"))
 
 # Default Fallback Values
 DEFAULT_UPI = "gulammohiuddin11@naviaxis"
-DEFAULT_QR = "https://files.catbox.moe/avu8mw.jpg" 
+DEFAULT_QR = "https://files.catbox.moe/avu8mw.jpg"
 DEFAULT_START_IMG = "https://files.catbox.moe/k4hm7h.jpg"
 DEFAULT_BTN_TEXT = "🛒 Browse Store"
 
@@ -39,6 +36,11 @@ DEFAULT_CHANNEL_TEMPLATE = (
 )
 
 # --- DATABASE CONNECTION ---
+# Check agar variables missing hain
+if not MONGO_URL:
+    print("❌ Error: MONGO_URL variable missing hai!")
+    exit()
+
 mongo_client = AsyncIOMotorClient(MONGO_URL)
 db = mongo_client["SilentStoreDB"]
 col_services = db["services_data"]
@@ -50,41 +52,41 @@ app = Client("SilentStore", api_id=API_ID, api_hash=API_HASH, bot_token=BOT_TOKE
 
 # --- MEMORY & STATES ---
 USER_STATE = {}
-SERVICES = {} 
+SERVICES = {}
 DRAMA_APPS = {}
 SETTINGS = {}
 ADMIN_LIST = [OWNER_ID]
 
 # Steps
-ST_PHOTO = 1       
-ST_UTR = 2         
-ST_WAIT_EMAIL = 3  
-ST_WAIT_NUM = 4    
-ST_WAIT_OTP = 5    
-ST_ADMIN_TXT = 6   
+ST_PHOTO = 1
+ST_UTR = 2
+ST_WAIT_EMAIL = 3
+ST_WAIT_NUM = 4
+ST_WAIT_OTP = 5
+ST_ADMIN_TXT = 6
 
 # Admin Edit States
 ST_EDIT_INPUT = 10
 ST_ADD_PLAN_LABEL = 11
 ST_ADD_PLAN_PRICE = 12
-ST_EDIT_SETTING_TEXT = 13 
+ST_EDIT_SETTING_TEXT = 13
 ST_ADD_SRV_NAME = 20
 ST_ADD_SRV_TYPE = 21
 ST_ADD_SRV_DESC = 22
-ST_BROADCAST = 30 
-ST_SET_IMAGE = 40 
-ST_EDIT_CHANNEL_TEMPLATE = 50 
+ST_BROADCAST = 30
+ST_SET_IMAGE = 40
+ST_EDIT_CHANNEL_TEMPLATE = 50
 
 # Drama Edit States
 ST_ADD_DRAMA_NAME = 60
-ST_ADD_DRAMA_DESC = 61  # New Step for Description
+ST_ADD_DRAMA_DESC = 61
 ST_ADD_DRAMA_PLAN_LABEL = 62
 ST_ADD_DRAMA_PLAN_PRICE = 63
 ST_EDIT_DRAMA_INPUT = 64
 
 # Admin Hosted OTP States
-ST_ADMIN_GIVE_NUM = 7  
-ST_ADMIN_GIVE_OTP = 8  
+ST_ADMIN_GIVE_NUM = 7
+ST_ADMIN_GIVE_OTP = 8
 
 # --- DEFAULT TEXT ---
 DESC_OTP = "• Activation via Mobile Number & OTP.\n• 100% Secure & Trusted."
@@ -99,17 +101,17 @@ DESC_HOTSTAR_PREM = (
 # --- DATA ---
 DEFAULT_DRAMA_APPS = {
     "quicktv": {
-        "name": "Quick TV", 
+        "name": "Quick TV",
         "desc": "Enjoy unlimited Short Dramas.\nLogin with ID/Pass.",
         "plans": [{"id": "life", "label": "Lifetime", "price": 139}]
     },
     "kukutv": {
-        "name": "Kuku TV", 
+        "name": "Kuku TV",
         "desc": "Premium Kuku TV Content.",
         "plans": [{"id": "life", "label": "Lifetime", "price": 139}]
     },
     "dash": {
-        "name": "Dash Reels", 
+        "name": "Dash Reels",
         "desc": "Watch premium reels.",
         "plans": [{"id": "life", "label": "Lifetime", "price": 139}]
     }
@@ -285,8 +287,8 @@ async def list_admins(client, message):
 @app.on_message(filters.command("start"))
 async def start(client, message):
     uid = message.from_user.id
-    if uid in SETTINGS.get("banned_users", []): return 
-    await add_user_to_db(uid) 
+    if uid in SETTINGS.get("banned_users", []): return
+    await add_user_to_db(uid)
     if SETTINGS.get("maintenance") and uid not in ADMIN_LIST:
         await message.reply("🚧 **Store Closed.**")
         return
@@ -355,9 +357,16 @@ async def callbacks(client, callback: CallbackQuery):
         await callback.message.edit_caption("🛒 **Silent Store**\nSelect a service below:", reply_markup=get_main_shop_keyboard())
     elif data == "open_drama":
         await callback.message.edit_caption("📂 **Short Drama Apps**\n\nSelect an app to purchase:", reply_markup=get_drama_keyboard())
+    
+    # --- HELPER PAGES (CAPTION EDIT) ---
     elif data in ["terms", "help", "contact"]:
         text = SETTINGS.get(data, "Not Set")
-        await callback.answer(text, show_alert=True)
+        # Back button
+        back_kb = InlineKeyboardMarkup([[InlineKeyboardButton("🔙 Back", callback_data="main_menu")]])
+        try:
+            await callback.message.edit_caption(caption=text, reply_markup=back_kb)
+        except:
+            await callback.message.edit_text(text=text, reply_markup=back_kb)
 
     # --- ADMIN ---
     if uid in ADMIN_LIST:
@@ -914,7 +923,7 @@ async def main():
         await col_drama.insert_one({"_id": "drama_store", "data": DRAMA_APPS})
 
     doc_set = await col_settings.find_one({"_id": "site_settings"})
-    if doc_set: 
+    if doc_set:
         SETTINGS = doc_set["data"]
         ADMIN_LIST = SETTINGS.get("admins", [OWNER_ID])
     else:
